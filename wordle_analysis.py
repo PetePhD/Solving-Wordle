@@ -3,7 +3,7 @@
 import csv
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -77,6 +77,25 @@ def opening_experiment(words):
             group["repeated"] += len(set(answer)) < 5
         results[guess] = patterns
     return results
+
+
+FIXED_OPENING = ("LEDGE", "PAWNS", "ROCKY", "THUMB")
+
+
+def endgame_experiment(words):
+    """Partition distinct answers by four feedback rows, then test each possible finish."""
+    groups = defaultdict(list)
+    for answer in sorted(set(words)):
+        clues = tuple(feedback(guess, answer) for guess in FIXED_OPENING)
+        groups[clues].append(answer)
+
+    unresolved = 0
+    for group in groups.values():
+        if len(group) > 1 and any(len({feedback(guess, word) for word in group}) < len(group)
+                                  for guess in group):
+            unresolved += 1
+    example = tuple(feedback(guess, "ALLOT") for guess in FIXED_OPENING)
+    return Counter(map(len, groups.values())), unresolved, groups[example]
 
 
 def read_history(path):

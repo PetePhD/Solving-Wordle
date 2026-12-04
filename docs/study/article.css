@@ -103,3 +103,13 @@ button:hover, button[aria-pressed="true"] { background: #eaf1eb; border-color: v
   .chart { break-inside: avoid; border: 0; }
   .plot.enlarged { min-width: 0; }
 }
+
+.endgame { border-block: 1px solid var(--line); padding-block: .2rem 1rem; }
+.endgame details { padding-inline: .75rem; margin-block: .4rem; }
+.endgame details p { margin-block: .5rem; }
+.opening-tiles { display: grid; gap: .18rem; }
+.tile-row { display: inline-flex; vertical-align: middle; gap: .18rem; }
+.tile { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; font-weight: 700; }
+.tile.gray { background: #585d61; color: white; }
+.tile.yellow { background: #e3c25e; color: #262110; border-radius: .35rem; }
+.tile.green { background: #396543; color: white; box-shadow: inset 0 0 0 2px #26482b; }

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 
 from interactive_study import build_article
 from study_figures import history_figure
-from wordle_analysis import load_study, opening_experiment, original_answers
+from wordle_analysis import endgame_experiment, load_study, opening_experiment, original_answers
 
 ROOT = Path(__file__).resolve().parent
 
@@ -22,7 +22,7 @@ def replace_table(text, name, lines):
     return before + start + "\n" + "\n".join(lines) + "\n" + end + after
 
 
-def update_readme(study, openers):
+def update_readme(study, openers, sizes_by_group, unresolved):
     archive, original = study["all"], study["original"]
     def rate(count, size):
         return f"{count:,} ({100 * count / size:.1f}%)"
@@ -48,12 +48,23 @@ def update_readme(study, openers):
         sizes = [group["answers"] for group in openers[guess].values()]
         average = sum(n * n for n in sizes) / sum(sizes)
         rows.append(f"| {guess} | {average:.1f} | {max(sizes):,} |")
-    file.write_text(replace_table(article, "openers", rows), encoding="utf-8")
+    article = replace_table(article, "openers", rows)
+    total = sum(size * groups for size, groups in sizes_by_group.items())
+    result = (f"Four feedback rows identified **{sizes_by_group[1]:,} of {total:,} answers** outright. "
+              f"The largest group still had **{max(sizes_by_group)}** candidates. ")
+    if unresolved:
+        result += f"In {unresolved} groups, at least one candidate left an ambiguous final guess."
+    else:
+        result += ("In every remaining group, guessing any candidate on turn five either won the game "
+                   "or identified the answer for turn six. That guarantee covers this word pool in normal mode.")
+    file.write_text(replace_table(article, "endgame", [result]), encoding="utf-8")
 
 
 def main():
-    study, _ = load_study()
-    openers = opening_experiment(original_answers())
+    study, history = load_study()
+    original = original_answers()
+    openers = opening_experiment(original)
+    sizes, unresolved, example = endgame_experiment(set(original).union(p.word for p in history))
     charts = ROOT / "figures"
     charts.mkdir(exist_ok=True)
     fig = history_figure(study)
@@ -67,8 +78,8 @@ def main():
     opening_data = json.dumps(openers, separators=(",", ":"))
     html = template.replace("__STUDY_DATA__", data).replace("__OPENING_DATA__", opening_data)
     (report / "index.html").write_text(html, encoding="utf-8")
-    update_readme(study, openers)
-    build_article(ROOT, study)
+    update_readme(study, openers, sizes, unresolved)
+    build_article(ROOT, study, example)
 
 
 if __name__ == "__main__":

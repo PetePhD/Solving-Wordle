@@ -181,12 +181,24 @@ The original study suggested ROATE from its letter frequencies. To test that ide
 
 Swapping the first two letters in ROATE leaves about **3.5 more candidates** on average. RAISE comes within one candidate of ROATE on average, has a smaller worst case and is itself an original answer. I’d pick **RAISE** if I cared about avoiding a difficult second turn. The experiment measures the first turn only and counts the answer itself in every group. [Try the guesses and compare their feedback](https://petephd.github.io/Solving-Wordle/?opener=RAISE&pattern=00000#opening)
 
+## Can four guesses set up a win in six?
+
+ROATE tests five common letters at once. Turn five can ask something more specific. Suppose the remaining answers are **ALLOT, ALOFT, ATOLL and FLOAT**. All four contain A, L, O and T. The position and repeated-letter charts suggest what to look at next. In ALLOT, the second L gives you a way to tell a word with one L from a word with two. Where those Ls turn green or yellow matters, too.
+
+This group turns up after playing **LEDGE → PAWNS → ROCKY → THUMB**, a fixed opening from Ballpark Figures’ [*I Solved Wordle\**](https://www.youtube.com/watch?v=h-Rusd72W7U). I tested it in normal mode, where each guess can introduce letters regardless of the previous clues. I combined the original list with the archive and counted each distinct answer once.
+
+<!-- endgame:start -->
+Four feedback rows identified **2,128 of 2,400 answers** outright. The largest group still had **4** candidates. In every remaining group, guessing any candidate on turn five either won the game or identified the answer for turn six. That guarantee covers this word pool in normal mode.
+<!-- endgame:end -->
+
+Try ALLOT on turn five. If the first A and L and the final T are green, the second L is gray, and O is yellow, only **ALOFT** fits. You can enter it on turn six. [Try all four fifth guesses](https://petephd.github.io/Solving-Wordle/study/#turn-five)
+
 ## Data and methods
 
 The reference list gives each of 2,315 distinct words one vote. The archive gives each published day one vote, including return appearances. The samples overlap substantially. Their percentages describe these words and dates, and differences between eras alone cannot establish why an editor chose a word. The larger pool of guesses that the game accepts has a different purpose. [Data files, definitions and pinned archive](Data/README.md) · [Analysis notebook](Wordle_Solution_Analysis.ipynb)
 
 <details>
-<summary>Reproduce the charts and first-guess experiment</summary>
+<summary>Reproduce the charts and guessing experiments</summary>
 
 From the repository root, with Python 3.11 or newer, run
 

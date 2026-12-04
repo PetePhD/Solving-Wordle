@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from wordle_analysis import REUSE_START, feedback, load_study, opening_experiment, original_answers, profile, read_history
+from wordle_analysis import REUSE_START, endgame_experiment, feedback, load_study, opening_experiment, original_answers, profile, read_history
 
 
 class StudyTest(unittest.TestCase):
@@ -20,6 +20,14 @@ class StudyTest(unittest.TestCase):
         for patterns in guesses.values():
             self.assertEqual(sum(v["answers"] for v in patterns.values()), len(words))
             self.assertEqual(sum(v["repeated"] for v in patterns.values()), 749)
+
+    def test_fixed_opening_finishes_the_pinned_pool_in_six(self):
+        _, history = load_study()
+        sizes, unresolved, example = endgame_experiment(original_answers() + [p.word for p in history])
+        self.assertEqual(sizes, {1: 2128, 2: 112, 3: 12, 4: 3})
+        self.assertEqual(unresolved, 0)
+        self.assertCountEqual(example, ["ALLOT", "ALOFT", "ATOLL", "FLOAT"])
+        self.assertEqual(feedback("ALLOT", "ALOFT"), "22012")
 
     def test_repeated_letters_and_partners_have_different_units(self):
         s = profile(["TEPEE", "TEPEE", "SLEEP"], {})

@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import mistune
 
 from study_figures import FIGURES
-from wordle_analysis import PARTS
+from wordle_analysis import FIXED_OPENING, PARTS, feedback
 
 SITE = "https://petephd.github.io/Solving-Wordle/"
 REPO = "https://github.com/PetePhD/Solving-Wordle"
@@ -154,7 +154,33 @@ class ArticleRenderer(mistune.HTMLRenderer):
         return super().link(text, url, title)
 
 
-def build_article(root, study):
+def endgame_html(answers):
+    names = {"0": "gray", "1": "yellow", "2": "green"}
+
+    def tiles(guess, answer):
+        pattern = feedback(guess, answer)
+        description = ", ".join(f"{letter} {names[color]}" for letter, color in zip(guess, pattern))
+        cells = "".join(f'<span class="tile {names[color]}">{letter}</span>'
+                        for letter, color in zip(guess, pattern))
+        return f'<span class="tile-row" role="img" aria-label="{description}">{cells}</span>'
+
+    clues = "".join(tiles(guess, answers[0]) for guess in FIXED_OPENING)
+    branches = []
+    for guess in answers:
+        outcomes = []
+        for answer in sorted(answers, key=lambda word: feedback(guess, word)):
+            result = "Solved on turn five." if guess == answer else f"Play <strong>{answer}</strong> on turn six."
+            outcomes.append(f'<details><summary>{tiles(guess, answer)}</summary><p>{result}</p></details>')
+        branches.append(f'<details name="fifth-guess"><summary>Guess {guess}</summary>'
+                        f'<p>Select a feedback row to reveal its answer.</p>{"".join(outcomes)}</details>')
+    return (f'<section class="endgame" id="turn-five" aria-labelledby="fifth-heading">'
+            f'<h3 id="fifth-heading">Take turn five</h3><p>These four rows leave '
+            f'{", ".join(answers[:-1])} and {answers[-1]} in play.</p>'
+            f'<div class="opening-tiles">{clues}</div><p>Choose a fifth guess. Can you match each '
+            f'possible row to its answer?</p>{"".join(branches)}</section>')
+
+
+def build_article(root, study, example):
     directory = root / "docs" / "study"
     data = render_charts(root, directory, study)
     archive = directory / "archive"
@@ -171,5 +197,10 @@ def build_article(root, study):
     renderer = mistune.create_markdown(renderer=ArticleRenderer(escape=False), plugins=["table"])
     template = (root / "study_template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":"), sort_keys=True).replace("<", r"\u003c")
-    html = template.replace("__ARTICLE__", renderer(markdown)).replace("__CHART_DATA__", payload)
+    demo_link = f'<a href="../study/#turn-five">Try all four fifth guesses</a>'
+    article = renderer(markdown)
+    if demo_link not in article:
+        raise ValueError("The README needs a link to the turn-five example.")
+    article = article.replace(demo_link + "</p>", "</p>" + endgame_html(example))
+    html = template.replace("__ARTICLE__", article).replace("__CHART_DATA__", payload)
     (directory / "index.html").write_text(html, encoding="utf-8")
