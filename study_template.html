@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore eight Wordle charts. Compare the original answer list with published puzzle days and inspect the count behind every bar and square.">
+  <title>What makes a Wordle answer? · Peter Nooteboom</title>
+  <link rel="stylesheet" href="article.css">
+  <script src="article.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#article">Skip to the study</a>
+  <header class="masthead">
+    <a class="mast-title" href="#article">Wordle Analysis</a>
+    <nav aria-label="Project links"><a href="../index.html">Letter explorer</a><a href="https://github.com/PetePhD/Wordle_Solutions">GitHub</a></nav>
+  </header>
+  <main id="article">
+    <p class="sr-only" id="chart-help">Tab to a chart value and use the arrow keys to explore. Home and End move to the first and last values. Escape dismisses the count.</p>
+    <noscript><p>The figures below show all published puzzles. Enable JavaScript to switch samples and inspect counts.</p></noscript>
+    <article>__ARTICLE__</article>
+  </main>
+  <div id="chart-tooltip" hidden aria-hidden="true"><strong></strong><span class="count"></span><span class="context"></span></div>
+  <script type="application/json" id="chart-data">__CHART_DATA__</script>
+</body>
+</html>

@@ -7,7 +7,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from study_figures import FIGURES, history_figure
+from interactive_study import build_article
+from study_figures import history_figure
 from wordle_analysis import load_study, opening_experiment, original_answers
 
 ROOT = Path(__file__).resolve().parent
@@ -55,10 +56,6 @@ def main():
     openers = opening_experiment(original_answers())
     charts = ROOT / "figures"
     charts.mkdir(exist_ok=True)
-    for name, make_figure in FIGURES.items():
-        fig = make_figure(study["original"], study["all"])
-        fig.savefig(charts / f"{name}.png", dpi=100, facecolor="white")
-        plt.close(fig)
     fig = history_figure(study)
     fig.savefig(charts / "answer-history.png", dpi=100, facecolor="white")
     plt.close(fig)
@@ -71,6 +68,7 @@ def main():
     html = template.replace("__STUDY_DATA__", data).replace("__OPENING_DATA__", opening_data)
     (report / "index.html").write_text(html, encoding="utf-8")
     update_readme(study, openers)
+    build_article(ROOT, study)
 
 
 if __name__ == "__main__":
