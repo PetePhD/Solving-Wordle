@@ -50,7 +50,7 @@ def update_readme(study, openers, sizes_by_group, unresolved):
         rows.append(f"| {guess} | {average:.1f} | {max(sizes):,} |")
     article = replace_table(article, "openers", rows)
     total = sum(size * groups for size, groups in sizes_by_group.items())
-    result = (f"Four feedback rows identified **{sizes_by_group[1]:,} of {total:,} answers** outright. "
+    result = (f"I could identify **{sizes_by_group[1]:,} of {total:,} answers** from the first four rows alone. "
               f"The largest group still had **{max(sizes_by_group)}** candidates. ")
     if unresolved:
         result += f"In {unresolved} groups, at least one candidate left an ambiguous final guess."

@@ -185,10 +185,10 @@ Swapping the first two letters in ROATE leaves about **3.5 more candidates** on 
 
 ROATE tests five common letters at once. Turn five can ask something more specific. Suppose the remaining answers are **ALLOT, ALOFT, ATOLL and FLOAT**. All four contain A, L, O and T. The position and repeated-letter charts suggest what to look at next. In ALLOT, the second L gives you a way to tell a word with one L from a word with two. Where those Ls turn green or yellow matters, too.
 
-This group turns up after playing **LEDGE → PAWNS → ROCKY → THUMB**, a fixed opening from Ballpark Figures’ [*I Solved Wordle\**](https://www.youtube.com/watch?v=h-Rusd72W7U). I tested it in normal mode, where each guess can introduce letters regardless of the previous clues. I combined the original list with the archive and counted each distinct answer once.
+To see how often an endgame like this comes up, I played **LEDGE → PAWNS → ROCKY → THUMB** against every distinct answer in the original list and the puzzle archive. I used normal mode so I could play the same four guesses every time. I grouped answers that produced identical feedback, then tried each surviving word as a fifth guess.
 
 <!-- endgame:start -->
-Four feedback rows identified **2,128 of 2,400 answers** outright. The largest group still had **4** candidates. In every remaining group, guessing any candidate on turn five either won the game or identified the answer for turn six. That guarantee covers this word pool in normal mode.
+I could identify **2,128 of 2,400 answers** from the first four rows alone. The largest group still had **4** candidates. In every remaining group, guessing any candidate on turn five either won the game or identified the answer for turn six. That guarantee covers this word pool in normal mode.
 <!-- endgame:end -->
 
 Try ALLOT on turn five. If the first A and L and the final T are green, the second L is gray, and O is yellow, only **ALOFT** fits. You can enter it on turn six. [Try all four fifth guesses](https://petephd.github.io/Solving-Wordle/study/#turn-five)
