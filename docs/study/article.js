@@ -15,6 +15,7 @@
   const formatDate = day => date.format(new Date(day + "T00:00:00Z"));
   let sampleKey;
   let active;
+  let hoverPoint;
 
   function share(value, total, unit) {
     const counts = format(value) + " of " + format(total) + " " + unit;
@@ -83,6 +84,7 @@
   function hide() {
     if (active) active.classList.remove("active");
     active = null;
+    hoverPoint = null;
     tooltip.hidden = true;
   }
 
@@ -96,6 +98,7 @@
       [title.textContent, countLine.textContent, contextLine.textContent] = values;
       tooltip.hidden = false;
     }
+    hoverPoint = point && point.pointerType !== "touch" ? {clientX: point.clientX, clientY: point.clientY} : null;
     if (!point) {
       const box = mark.getBoundingClientRect();
       point = {clientX: Math.max(0, box.left) + (Math.min(innerWidth, box.right) - Math.max(0, box.left)) / 2,
@@ -142,9 +145,11 @@
       }
     }
     svg.append(fragment);
-    svg.addEventListener("pointermove", event => {
+    function hover(event) {
       if (event.pointerType !== "touch" && event.target.matches("rect")) show(event.target, event);
-    });
+    }
+    svg.addEventListener("pointerover", hover);
+    svg.addEventListener("pointermove", hover);
     svg.addEventListener("pointerout", event => {
       if (event.pointerType !== "touch" && event.target === active && !event.relatedTarget?.matches?.("rect")) hide();
     });
@@ -238,11 +243,18 @@
   document.addEventListener("pointerdown", event => { if (!event.target.closest(".marks rect")) hide(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape") hide(); });
   window.addEventListener("scroll", () => {
-    if (active && active === document.activeElement && active.matches(":focus-visible")) show(active);
-    else hide();
+    if (!active) return;
+    if (active === document.activeElement && active.matches(":focus-visible")) show(active);
+    else if (hoverPoint) {
+      const mark = document.elementFromPoint(hoverPoint.clientX, hoverPoint.clientY)?.closest(".marks rect");
+      if (mark) show(mark, hoverPoint);
+      else hide();
+    } else hide();
   }, true);
   window.addEventListener("resize", hide);
   window.addEventListener("popstate", () => setSample(fromUrl()));
   setSample(fromUrl());
   document.documentElement.classList.add("interactive");
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches(".chart")) target.scrollIntoView({block: "start"});
 })();
