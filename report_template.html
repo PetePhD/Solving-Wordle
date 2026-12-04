@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare the original Wordle answer list with dated puzzle history. Explore letter positions, repeats, and co-occurrence by period.">
+  <title>How have Wordle answers changed?</title>
+  <style>
+    :root { color-scheme: light; --ink:#191919; --muted:#555; --line:#d1d1d1; --study:#ae571c; --ref:#5a86c2; --pale:#f3f3f3; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:white; color:var(--ink); font:16px/1.5 "DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:1010px; margin:auto; padding:clamp(18px,5vw,62px) clamp(16px,5vw,56px); }
+    h1,h2,p,dl,dd,figure { margin:0; }
+    h1,h2 { font-weight:700; line-height:1.1; }
+    h1 { font-size:clamp(2.3rem,6vw,4.5rem); letter-spacing:-.045em; max-width:16em; }
+    h2 { font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-.025em; }
+    a { color:var(--study); text-underline-offset:3px; }
+    header { border-top:4px solid var(--ink); padding-top:13px; }
+    .byline { color:var(--muted); font-size:.87rem; margin:0 0 18px; }
+    .intro { margin-top:13px; max-width:67ch; }
+    section { margin-top:28px; }
+    select { color:var(--ink); background:#fff; border:1px solid #96a8a5; border-radius:5px; min-height:42px; padding:6px 26px 6px 9px; font:inherit; max-width:100%; }
+    label { display:grid; gap:4px; color:var(--muted); font-size:.85rem; font-weight:600; }
+    select:focus-visible, summary:focus-visible, a:focus-visible, button:focus-visible { outline:3px solid var(--study); outline-offset:3px; }
+    .period { display:flex; flex-wrap:wrap; align-items:end; gap:6px 18px; }
+    .period-info,.caption,.note { color:var(--muted); font-size:.94rem; }
+    .period-info { align-self:end; padding-bottom:8px; }
+    .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:15px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .metric { padding:14px 10px 14px 0; }
+    .metric dt { font-weight:600; font-size:.89rem; }
+    .metric dd strong { display:block; font-weight:550; font-size:clamp(1.55rem,4.2vw,2.35rem); letter-spacing:-.04em; color:var(--study); }
+    .metric small,.nums { font-variant-numeric:tabular-nums; }
+    .metric small { color:var(--muted); }
+    .controls { display:flex; gap:13px; flex-wrap:wrap; margin:13px 0; }
+    .caption { margin-top:6px; }
+    .key { display:flex; flex-wrap:wrap; gap:6px 20px; margin:13px 0; font-size:.86rem; }
+    .key span { display:inline-flex; align-items:center; gap:6px; }
+    .key i { width:17px; height:8px; background:var(--ref); }
+    .key .observed { background:var(--study); }
+    .plot { margin:12px 0 6px; max-width:790px; }
+    .plot-row { display:grid; grid-template-columns:4.3rem minmax(0,1fr) 4.1rem; gap:3px 8px; align-items:center; margin-bottom:10px; }
+    .slot { grid-row:span 2; font-size:.91rem; font-weight:600; }
+    .track { background:var(--pale); height:10px; }
+    .fill { display:block; height:100%; background:var(--ref); }
+    .fill.observed { background:var(--study); }
+    .value { color:var(--muted); text-align:right; font-size:.86rem; font-variant-numeric:tabular-nums; line-height:1.1; }
+    .axis { margin-left:calc(4.3rem + 8px); margin-right:calc(4.1rem + 8px); display:flex; justify-content:space-between; font-size:.77rem; color:var(--muted); border-top:1px solid var(--line); }
+    .section-rule { border-top:1px solid var(--line); padding-top:20px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-variant-numeric:tabular-nums; }
+    th,td { text-align:right; padding:7px 4px; border-bottom:1px solid var(--line); }
+    th { font-size:.85rem; }
+    td:first-child,th:first-child { text-align:left; }
+    .note { margin-top:10px; }
+    details { margin-top:26px; padding-top:15px; border-top:1px solid var(--line); }
+    summary { font-weight:600; cursor:pointer; }
+    details p { margin:9px 0 0; max-width:75ch; }
+    .study-link { display:inline-block; margin-top:10px; }
+    .feedback { display:grid; grid-template-columns:repeat(5,minmax(0, 4.4rem)); gap:5px; margin:12px 0; }
+    .tile { display:grid; place-content:center; gap:1px; min-height:56px; padding:4px 0; font:inherit; border:1px solid transparent; border-radius:3px; color:white; background:#526063; cursor:pointer; }
+    .tile strong { font-size:1.45rem; line-height:1.05; }
+    .tile small { font-size:.72rem; }
+    .tile[data-state="1"] { background:#e3bf68; color:#362508; }
+    .tile[data-state="2"] { background:#166349; }
+    #opening-result { font-variant-numeric:tabular-nums; margin:10px 0 0; max-width:65ch; }
+    @media(max-width:540px) {
+      .metrics { grid-template-columns:1fr; }
+      .metric { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:6px 0; }
+      .metric + .metric { border-top:1px solid var(--line); }
+      .metric dd { text-align:right; }
+      .metric dd strong { display:inline; font-size:1.35rem; padding-right:4px; }
+      .period-info { padding-bottom:0; }
+      .plot-row { grid-template-columns:3.3rem minmax(0,1fr) 3.5rem; }
+      .axis { margin-left:calc(3.3rem + 8px); margin-right:calc(3.5rem + 8px); }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="byline">Wordle Solutions Analysis · Peter Nooteboom, PhD</p>
+    <h1>How have Wordle answers changed?</h1>
+    <p class="intro">Compare the original word list with published puzzles. Follow one letter through the five positions or try a first guess and change the colors on its tiles.</p>
+    <a class="study-link" href="https://github.com/PetePhD/Wordle_Solutions#readme">Read the full study and view all eight charts</a>
+  </header>
+  <noscript>This explorer uses JavaScript. The notebook and README include static figures for the same data.</noscript>
+  <section aria-label="Puzzle sample">
+    <div class="period">
+      <label>Puzzle sample<select id="period"></select></label>
+      <p class="period-info" id="interval" aria-live="polite"></p>
+    </div>
+    <dl class="metrics" id="metrics"></dl>
+  </section>
+  <section aria-labelledby="positions-title">
+    <h2 id="positions-title">Where does the letter land?</h2>
+    <div class="controls">
+      <label>Letter<select id="letter"></select></label>
+      <label>Measure<select id="measure">
+        <option value="answers">Share of answers at each position</option>
+        <option value="occurrences">Share of this letter’s occurrences</option>
+      </select></label>
+    </div>
+    <p class="caption" id="definition"></p>
+    <div class="key"><span><i></i>Original list</span><span><i class="observed"></i>Selected sample</span></div>
+    <figure id="plot" class="plot" aria-label="Position comparison"></figure>
+  </section>
+  <section class="section-rule" aria-labelledby="pairs-title">
+    <h2 id="pairs-title">Which other letters travel with it?</h2>
+    <p id="pair-caption" class="caption"></p>
+    <table><thead><tr><th scope="col">Other letter</th><th scope="col">Original list</th><th scope="col">Selected sample</th></tr></thead><tbody id="pairs"></tbody></table>
+  </section>
+  <section class="section-rule" id="opening" aria-labelledby="opening-title">
+    <h2 id="opening-title">What do five tiles leave you?</h2>
+    <p class="caption">Test a first guess against the original 2,315-word list. Change a tile to cycle through absent, elsewhere and exact. Each count includes every original answer that would give that feedback.</p>
+    <div class="controls"><label>First guess<select id="opener"></select></label></div>
+    <div class="feedback" id="feedback" role="group" aria-label="Feedback for the five letters"></div>
+    <p id="opening-result" aria-live="polite"></p>
+  </section>
+  <details>
+    <summary>Methods and sources</summary>
+    <p>The reference list weights each of its 2,315 distinct words once. The archive weights each published puzzle day once. An answer counts as reused if it appeared on any earlier date in the full archive, including dates outside the selected period. An answer can have a repeated letter on its first appearance.</p>
+    <p>Editorial selection began on November 7, 2022. The first reused answer in the archive appears on February 2, 2026. The larger dictionary of allowed guesses serves a different purpose from these two samples. The frequencies describe observed puzzles.</p>
+    <p><a href="https://www.nytimes.com/2022/11/07/crosswords/wordle-editor.html">NYT editorial change</a> · <a href="https://github.com/johnfoland/nyt-wordle-played/blob/894be7f4fc0da4a090850ca555359a9f9bd1daa1/played_5.json">Pinned puzzle archive</a> · <a href="https://github.com/PetePhD/Wordle_Solutions">Project repository</a></p>
+  </details>
+</main>
+<script type="application/json" id="study-data">__STUDY_DATA__</script>
+<script type="application/json" id="opening-data">__OPENING_DATA__</script>
+<script>
+  'use strict';
+  const study = JSON.parse(document.getElementById('study-data').textContent);
+  const baseline = study.original;
+  const letters = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  const period = document.getElementById('period');
+  const letter = document.getElementById('letter');
+  const measure = document.getElementById('measure');
+  const pct = (count, total) => total ? count * 100 / total : null;
+  const show = n => n === null ? '—' : n.toFixed(1) + '%';
+  const integer = n => n.toLocaleString('en-US');
+  function element(tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function renderMetrics(s) {
+    const metrics = document.getElementById('metrics');
+    metrics.replaceChildren();
+    for (const [label, key] of [['Repeated letter','repeated'], ['Outside original list','outside'], ['Used on an earlier day','reused']]) {
+      const item = element('div', undefined, 'metric');
+      const value = element('dd');
+      value.append(element('strong', show(pct(s[key], s.n))), element('small', integer(s[key]) + ' / ' + integer(s.n)));
+      item.append(element('dt',label), value);
+      metrics.append(item);
+    }
+  }
+  function renderPositions(sample, c) {
+    const total = s => measure.value === 'answers' ? s.n : (s.letters[c] || 0);
+    const note = measure.value === 'answers' ? 'Each percentage uses all answers in its sample.' : 'Each percentage uses all copies of ' + c + ' in its sample.';
+    document.getElementById('definition').textContent = note + ' Original list ' + integer(total(baseline)) + ' · selected sample ' + integer(total(sample)) + '.';
+    document.getElementById('positions-title').textContent = 'Where does ' + c + ' land?';
+    const rows = baseline.slots.map((_,i) => [baseline, sample].map(s => pct(s.slots[i][c] || 0, total(s))));
+    const ceiling = Math.max(5, Math.ceil(Math.max(...rows.flat().map(v => v || 0)) / 5) * 5);
+    const plot = document.getElementById('plot');
+    plot.replaceChildren();
+    rows.forEach((values,i) => {
+      const row = element('div',undefined,'plot-row');
+      row.append(element('span','Slot ' + (i + 1),'slot'));
+      values.forEach((v,j) => {
+        const track = element('div',undefined,'track');
+        const fill = element('span',undefined,j ? 'fill observed' : 'fill');
+        fill.style.width = (v || 0) * 100 / ceiling + '%';
+        track.append(fill);
+        track.setAttribute('aria-hidden','true');
+        const label = element('span',show(v),'value');
+        label.setAttribute('aria-label',(j ? 'Selected sample ' : 'Original list ') + show(v));
+        row.append(track,label);
+      });
+      plot.append(row);
+    });
+    const axis = element('div',undefined,'axis');
+    axis.append(element('span','0%'),element('span',ceiling + '%'));
+    plot.append(axis);
+  }
+  function renderPairs(sample,c) {
+    document.getElementById('pairs-title').textContent = 'Which letters appear with ' + c + '?';
+    const n = sample.presence[c] || 0;
+    document.getElementById('pair-caption').textContent = n ? 'Top five partners among the ' + integer(n) + ' selected puzzle days containing ' + c + '. Each partner counts once per day.' : 'No selected answer contains ' + c + '.';
+    const body = document.getElementById('pairs');
+    body.replaceChildren();
+    const partners = Object.entries(sample.pairs[c]).sort(([a,na],[b,nb]) => nb - na || a.localeCompare(b)).slice(0,5);
+    for (const [other, count] of partners) {
+      const row = element('tr');
+      const name = element('th',other);
+      name.scope = 'row';
+      row.append(name, element('td',show(pct(baseline.pairs[c][other] || 0, baseline.presence[c]))), element('td',show(pct(count,n))));
+      body.append(row);
+    }
+  }
+  function render() {
+    const s = study[period.value];
+    document.getElementById('interval').textContent = s.start + ' – ' + s.end + ' · ' + integer(s.n) + ' puzzles';
+    renderMetrics(s);
+    renderPositions(s,letter.value);
+    renderPairs(s,letter.value);
+  }
+  const periods = ['all','early','edited','reuse',...Object.keys(study).filter(k => /^\d{4}$/.test(k)).sort()];
+  for (const key of periods.filter(k => study[k])) period.add(new Option(study[key].label,key));
+  for (const c of letters) letter.add(new Option(c,c));
+  const query = new URLSearchParams(location.search);
+  period.value = periods.includes(query.get('period')) && study[query.get('period')]
+    ? query.get('period') : (study.reuse ? 'reuse' : 'all');
+  const initialLetter = (query.get('letter') || '').toUpperCase();
+  letter.value = letters.includes(initialLetter) ? initialLetter : 'E';
+  measure.value = query.get('measure') === 'occurrences' ? 'occurrences' : 'answers';
+  for (const control of [period, letter, measure]) control.addEventListener('change',render);
+  render();
+
+  const openers = JSON.parse(document.getElementById('opening-data').textContent);
+  const opener = document.getElementById('opener');
+  for (const word of Object.keys(openers)) opener.add(new Option(word,word));
+  const initialGuess = (query.get('opener') || '').toUpperCase();
+  opener.value = Object.hasOwn(openers, initialGuess) ? initialGuess : 'ROATE';
+  const initialPattern = query.get('pattern') || '';
+  const tiles = Array.from(/^[012]{5}$/.test(initialPattern) ? initialPattern : '00000', Number);
+  const states = ['Absent', 'Elsewhere', 'Exact'];
+  const buttons = tiles.map((_, i) => {
+    const button = element('button', undefined, 'tile');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      tiles[i] = (tiles[i] + 1) % states.length;
+      renderOpening();
+    });
+    document.getElementById('feedback').append(button);
+    return button;
+  });
+  function renderOpening() {
+    buttons.forEach((button, i) => {
+      const letter = opener.value[i];
+      const state = states[tiles[i]];
+      button.dataset.state = tiles[i];
+      button.replaceChildren(element('strong', letter), element('small', state));
+      button.setAttribute('aria-label', 'Slot ' + (i + 1) + ', ' + letter + ', ' + state);
+    });
+    const group = openers[opener.value][tiles.join('')];
+    const result = document.getElementById('opening-result');
+    if (!group) {
+      result.textContent = 'No original answers match this feedback.';
+      return;
+    }
+    const noun = group.answers === 1 ? 'original answer fits' : 'original answers fit';
+    const headline = element('strong', integer(group.answers) + ' ' + noun + '. ');
+    const repeatText = group.repeated === 1 ? ' has' : ' have';
+    result.replaceChildren(headline, integer(group.repeated) + ' of ' + integer(group.answers) +
+      ' (' + show(pct(group.repeated, group.answers)) + ')' + repeatText + ' a repeated letter.');
+  }
+  opener.addEventListener('change', renderOpening);
+  renderOpening();
+</script>
+</body>
+</html>

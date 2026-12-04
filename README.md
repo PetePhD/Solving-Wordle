@@ -1,97 +1,208 @@
-# Wordle Solutions Analysis
----
+# What makes a Wordle answer?
 
-![Wordle Solutions Analysis](https://i.imgur.com/dATSW7Y.png)
+**A Wordle data study by Peter Nooteboom, PhD** · December 2026
 
-In this project I analyzed the Wordle solutions dictionary, and provided 8 insights and visualizations to help others win the game in fewer moves.
+When I first analyzed Wordle in 2022, you could cross a word off after it appeared. Then the very first answer came back. I revisited my original 2,315-word list alongside **1,994 published puzzles** to see which patterns still help when you have five squares and six guesses.
 
-## What is Wordle?
+[Explore the letters](https://petephd.github.io/Wordle_Solutions/?period=all) · [Try a first guess](https://petephd.github.io/Wordle_Solutions/?opener=ROATE&pattern=00000#opening) · [Read the notebook](Wordle_Solution_Analysis.ipynb)
 
-**Game Premise:** If you spent any time on the internet in early 2021, you have probably heard of Wordle. Wordle is a word game with one puzzle per day. Each puzzle shares a single 5-letter solution for every player. A player is given 6 chances to guess the solution word. Each guess is accompanied with feedback to direct the player closer to the correct answer. If a correct letter is guessed in the correct position, the letter turns green. If a correct letter is guessed, but it is in an incorrect position, the letter turns yellow. The goal is to find the solution word in as few guesses as possible. Here is an example of what a few of the puzzles look like:
+![The original Wordle Analysis cover, spelled out in green, gray and gold tiles.](figures/2022/cover.png)
 
-![Wordle Puzzle Examples](https://imgur.com/KmzZoVz.jpg)
+## When a familiar answer comes back
 
-## Project Summary
+Wordle gives everyone a five-letter puzzle each day. A green tile marks an exact match. Yellow means the letter belongs elsewhere. A gray tile means the answer has no further copy of that letter after the green and yellow matches have been accounted for.
 
-**Problem:** Given the viral trajectory the game has taken, players are looking to up their game. With only 6 chances to win, it can be difficult to make the best possible guesses without cheating. What strategies can people use to help them choose ideal words, and win the game more quickly?
+The 2022 study counted every word in the original answer list once. A daily puzzle archive lets us ask a different question. What actually made it onto the board? On November 7, 2022, Tracy Bennett became Wordle’s editor. On February 2, 2026, the Times began putting previously played answers back into circulation. Its first choice was CIGAR, the answer to puzzle #0 exactly 1,689 days earlier. [NYT editorial announcement](https://www.nytimes.com/2022/11/07/crosswords/wordle-editor.html) · [NYT Gameplay announcement quoted in Tom’s Guide](https://www.tomsguide.com/gaming/wordle-just-confirmed-major-change-for-next-week-and-its-controversial)
 
-**Goal:** Wordle was programmed in a way where there is a set solutions dictionary of 2315 words. Each day one of these words is the correct solution. For a player, looking at these answers would clearly be considered cheating. My goal is to provide insights about this list using data analysis. From this, people will be able to make more informed guesses without directly cheating.
+Of the **305 puzzle days** from February 2 through December 3, **32** brought back a previous answer and **54** used a word outside the original list. A player who ruled out either kind of word would have ruled out the solution on **86 days**, more than one day in four. The two groups had no overlap in this snapshot.
 
+![Three eras of daily puzzles. In the answer-reuse period, 36.4% had a repeated letter, 17.7% fell outside the original list and 10.5% had appeared on an earlier day.](figures/answer-history.png)
 
-## Data
+<details>
+<summary>See the counts for each era</summary>
 
-Wordle has a built in dictionary of predetermined solutions. The 2315 words in this dictionary were scraped from the Wordle site. A copy of this list can also be found on [Kaggle](https://www.kaggle.com/bcruise/wordle-valid-words).
+<!-- results:start -->
+The snapshot covers **1,994 puzzle days** from 2021-06-19 through 2026-12-03. **85** of those days used a word outside the original list.
 
+| Sample | Words or days | With a repeated letter | Outside original list | Previously played answer |
+| --- | ---: | ---: | ---: | ---: |
+| Original word list | 2,315 | 749 (32.4%) | — | — |
+| Before the dedicated editor | 506 | 158 (31.2%) | 0 (0.0%) | 0 (0.0%) |
+| Editorial selection before reuse | 1,183 | 351 (29.7%) | 31 (2.6%) | 0 (0.0%) |
+| Answer reuse period | 305 | 111 (36.4%) | 54 (17.7%) | 32 (10.5%) |
+<!-- results:end -->
 
-## 1. Letter Frequency
+The first period ends November 6, 2022. The second runs from November 7, 2022 through February 1, 2026. The third starts February 2, 2026. A word counts as reused if it appeared on any earlier day in the archive.
 
-One of the first strategies that someone might consider is guessing a word that includes the most common letters in English. Doing so gives you the best chance of getting a correct letter. The key to not wasting Wordle guesses is using common letters. However, letter commonness in the actual Wordle solution dictionary is slightly different than regular English.
+</details>
 
-As can be seen below, in the set of Wordle solutions, vowels are very common. In fact, all of them are in the top 50% of letters, even when including Y. In terms of consonants, R, T, L, S, N are the most common, and Z, X, Q, &, J are very rare. In general, guessing words that contain letters towards the left of the plot will give you a better chance of getting correct letters. Additionally, if you are basing your guesses purely on letter frequency, a great starting word would be ROATE.
+The eight figures below use the published puzzles. Open the comparison beneath any figure to see the original 2022 export with its 2,315-word reference list.
 
-![Wordle Letter Frequency](https://i.imgur.com/eodUz9K.png)
+## Which letter is worth testing first?
 
-## 2. Vowel Frequency
+**E appeared on 937 of the 1,994 boards (47.0%).** Count every square instead and E occupied 1,080 of 9,970 positions (10.8%). Both figures describe the same puzzles. The first tells you how often a guess with one E could light up. The second counts every E, including all three in a word like TEPEE.
 
-Given that most English words have a vowel in them, it may not be all that surprising that they are so common in Wordle. However, less obvious is the number of vowels that most words in Wordle actually have. The below plot shows how many vowels appear in each word. The plot contains the counts for both when you include or exclude Y as a vowel. In this instance Y was only added to the count when it classified linguistically as vowel.
+E, A and R occupy the top three places in both samples. That gives a reason to try them early. Choosing the word that tells you the most also depends on how those letters divide the possible answers, which we can test in the [opening experiment below](#would-i-still-open-with-roate).
 
-Whether you count Y as a vowel or not, most words in the Wordle solutions dictionary have two vowels, followed by one vowel as the second most frequent, and three vowels in third place. Only a handful of solution words contain four or zero vowels, and none have five vowels. With that in mind, once you have revealed one or two vowels, you will probably want to focus on guessing consonants for most of your other letters.
+![Letter frequencies across the daily puzzles. E, A and R lead, with 1,080, 850 and 766 occurrences.](figures/letter-frequency.png)
 
+<details>
+<summary>Compare with the original 2022 figure</summary>
 
-![Wordle Vowel Frequency](https://i.imgur.com/vqkpJvG.png)
+![Original 2022 figure for letter frequencies in the 2,315-word answer list.](figures/2022/letter-frequency.png)
 
-## 3. Top Letters in Each Position
+</details>
 
-Now that we have some understanding of what letters and vowels are most frequent, a next step would be to consider the placement of these letters. The following plot shows the top five most frequent letters in each of the five positions.
+## How many vowels should a guess leave room for?
 
-As mentioned previously, vowels are very common. However, that dominance primarily takes place in positions two and three. Additionally, E remains common in positions four and five. Y is also common, but only in the fifth spot. The first position is highly dominated by consonants, with S being by far the most frequent. This shows that even with a single set of five letters, the arrangement of those letters matters. For example, earlier I identified ROATE as a good first guess given the overall frequency of its letters. However, those same letters could also form ORATE. That said, this would be a marginally worse word given that O is more common in the second position over R.
+With A, E, I, O and U counted at every position, **two vowels** was the most common spelling in both samples. It describes **1,339 of 2,315** original words (57.8%) and **1,159 of 1,994** published puzzles (58.1%). Once two vowels are on your board, another consonant is a reasonable way to test more of the word.
 
-![Wordle Positional Frequency](https://i.imgur.com/v8ggjxM.png)
+Y is an interesting wrinkle. In 2022 I classified Y by its role in each word and counted **1,519** two-vowel words. The archived chart preserves that result. The original word-by-word judgments are unavailable, so the new gold bars count every written Y. Under that convention **1,516** original words and **1,291** published puzzles have exactly two vowels.
 
-## 4. Most Common Letter Positions
+![Blue and gold horizontal bars compare vowel counts with and without Y. Two vowels occur on 1,159 puzzle days with A, E, I, O and U, rising to 1,291 when every Y counts.](figures/vowel-counts.png)
 
-Taking the investigation of letter frequency one step further, we can also look at the most frequent position of each letter individually. Let's say Q was identified as a yellow letter. What position could it be moved to that would give it the best chance of being correct? The below plot shows the relative frequencies of each letter in each of the five possible positions. When Q appears in a word, it is by far most commonly in position one, and never in four or five.
+<details>
+<summary>Compare with the original 2022 figure</summary>
 
-Every letter has a position where it is most frequent. Additionally, almost every letter has at least some chance of appearing in any of the positions. For example, R appears fairly evenly across the board. However, for some, the distribution is more skewed. For letters like Y, it is best off placed at the end of the word when used. Additionally, S does not occur very frequently in position 5. In fact, a deeper look at the data reveals that there are no plural S's in the solutions dictionary.
+![Original 2022 figure for vowel counts in the 2,315-word answer list.](figures/2022/vowel-counts.png)
 
-![Wordle Common Letter Positions](https://i.imgur.com/Pj6UiAc.png)
+</details>
 
-## 5. Commonly Repeated Letters
+## S opens more answers than any other letter
 
-One additional challenge that Wordle poses is the possibility of double letters appearing in a word. Even if a letter has been identified as yellow or green, that doesn't mean that a second instance of that letter isn't present in the solution. The below plot shows the letters that are most likely to be repeated. In this instance every additional appearance of a letter in a single word was counted as a repeat. For example, TEPEE would have 2 additional appearances of E, and therefore 2 repeats total.
+**S** started 300 published puzzles. **E** finished 395. Between them, the most common second letter changed from A in the original list to O in the archive. The margin was just seven puzzle days, **254 O’s to 247 A’s**. The rank changed more visibly than the frequency did.
 
-Vowels are commonly repeated, with E standing out above the rest. The most commonly repeated consonants are L, R, T, and S. In an instance where a repeated letter seems probable, these are the most likely suspects.
+Read each panel as a separate question about one square. The blue bars show how strongly vowels cluster in the middle. Gold marks Y, which appears among the five leaders only in the last square.
 
-![Wordle Repeated Letters](https://i.imgur.com/nyuiUm5.png)
+![The five leading letters in each slot of the daily archive. S, O, A, E and E lead the respective positions.](figures/position-leaders.png)
 
-## 6. Average Unique Letter Count
+<details>
+<summary>Compare with the original 2022 figure</summary>
 
-It is helpful to know which letters are most likely to be repeated, but how often should such an occurrence be expected? This plot shows the percentage of words that have various numbers of unique characters. For example, a word with five unique letters would have no repeats.
+![Original 2022 figure for position leaders in the 2,315-word answer list.](figures/2022/position-leaders.png)
 
-About 75% of solution words have five unique letters (no repeats). About 30% have four unique letters (1 repeat), and only a handful had two or three unique characters. Therefore, about one third of the puzzles, can expect to have at least one repeat.
+</details>
 
-Once a couple of letters are correctly guessed, it may be difficult to know what other letters to test next. The following plot shows the frequency of each letter given a particular "correct" letter (along the top. For example, if a Green Q has identified, U's are extremely common as an additional letter in that word.
+## Where would you move a yellow Y?
 
-![Wordle Unique Letters](https://i.imgur.com/yPSCnCt.png)
+Across the archive, **14.3% of answers ended in Y**. Start from the Y’s themselves and **285 of 331 occurrences (86.1%)** landed in that last square. The same 285 endings answer two different questions.
 
-## 7. Related Letters
+Now suppose your guess has a single Y, in the second square, and it turns yellow. Set the other four tiles aside. **315** historical boards contain Y and have a different letter in the second square. **285 of them (90.5%)** end in Y. That’s a good place to try it if your other clues allow it.
 
-Once a couple of letters are correctly guessed, it may be difficult to know what other letters to test next. The following plot shows the frequency of each letter given a particular "correct" letter (along the top. For example, if a Green Q has identified, U's are extremely common as an additional letter in that word.
+Find a letter along the left edge of either panel and follow its row across the five squares. Larger squares mean more occurrences in that position. In the explorer, switch between the two denominators to see the difference for yourself. [Explore Y across the five positions](https://petephd.github.io/Wordle_Solutions/?period=all&letter=Y&measure=occurrences#positions-title)
 
-![Wordle Related Letters](https://i.imgur.com/sxzF2WR.png)
+![Two columns of letter strips show five positions each. Larger blue squares mark the fifth slot for Y and the first slot for Q.](figures/letter-positions.png)
 
-## 8. Parts of Speech
-Beyond the letter arrangement of each guess, the meaning and part of speech of the words can also be considered. The following plot shows the percentage of words that can be classified as nouns, verbs, adjectives, and adverbs. Keep in mind that a single word can be classified as multiple parts of speech.
+<details>
+<summary>Compare with the original 2022 figure</summary>
 
-A little over 75% of the words in the Wordle solutions list can be classified as nouns. Slightly over 45% can be classified as adjectives. About 25% of them can be classified as adjectives, and under 10% as adverbs. Given this, guessing nouns and verbs is the most likely strategy to lead to a correct answer.
+![Original 2022 figure for letter positions in the 2,315-word answer list.](figures/2022/letter-positions.png)
 
-![Wordle Parts of Speech](https://i.imgur.com/3TW4hWI.png)
+</details>
 
-## Conclusion
+## If a letter repeats, which one is it likely to be?
 
-The present analyses revealed several relevant insights that can be leveraged to improve your chances of success when playing Wordle. You can focus on letter and vowel frequency, the position of those letters, repeated/unique letters, related letters, and even parts of speech. These techniques will enable your to compete and beat your friends at Wordle while also maintaining the pride of not cheating your way to victory.
+E leads again. It contributed **177 extra copies** across the original list and **143** across the daily archive. O came second in each. L was the most frequently repeated consonant in both. Each copy after the first counts here, so TEPEE contributes two extra E’s.
 
----
+![Extra copies of each letter in the daily archive. E contributes 143 repeats, O contributes 69 and L contributes 63.](figures/repeated-letters.png)
 
-If you enjoyed this project, please consider following me on [Twitter](https://twitter.com/Peter_Nooteboom) and [Linkedin](https://www.linkedin.com/in/peter-nooteboom/).
+<details>
+<summary>Compare with the original 2022 figure</summary>
 
+![Original 2022 figure for repeated letters in the 2,315-word answer list.](figures/2022/repeated-letters.png)
+
+</details>
+
+## Five gray tiles can change the odds of a repeat
+
+Before you guess, **749 of 2,315 original words (32.4%)** contain at least one repeated letter. The other **1,566 (67.6%)** use five different letters. Repeats showed up on **620 of 1,994 published boards (31.1%)**. A word with three E’s contributes just one board to this count.
+
+![Horizontal bars show 1,374 published puzzles with five distinct letters, 577 with four and 43 with three.](figures/unique-letters.png)
+
+<details>
+<summary>Compare with the original 2022 figure</summary>
+
+![Original 2022 figure for unique letter counts in the 2,315-word answer list.](figures/2022/unique-letters.png)
+
+</details>
+
+**Try it here.** Imagine opening with **ROATE** and getting five gray tiles. Would a repeated letter now be more or less common among the original answers that still fit?
+
+<details>
+<summary>Reveal what those five gray tiles tell you</summary>
+
+**More common.** Cross out every original word containing R, O, A, T or E. That leaves **195 candidates**, and **90 of them (46.2%)** repeat a letter. Nearly half the surviving words have a repeat, up from roughly one in three before the guess. A row without a single yellow or green tile still changed what you should consider next.
+
+Change one tile and see how many words survive. [Try another feedback pattern](https://petephd.github.io/Wordle_Solutions/?opener=ROATE&pattern=00000#opening)
+
+</details>
+
+## A Q tells you more about U than a U tells you about Q
+
+All **28** published puzzles containing Q also contained U. Reverse the question and just **28 of 389** puzzles containing U also had Q (**7.2%**). The original list showed the same asymmetry. All 29 Q words had U, while only 29 of 457 U words had Q.
+
+In the figure, start with the letter you already know **across the top**, then read down to a possible partner. Each word counts once per pair, even if a letter repeats. On the diagonal, the square shows how often a word containing that letter also has a second copy. Q is rare enough that a perfect record here rests on a small sample. [Explore the partners of Q](https://petephd.github.io/Wordle_Solutions/?period=all&letter=Q#pairs-title)
+
+![Square matrix of letter pairs. The large blue square at column Q and row U means all 28 Q puzzles also contained U. Reversing the letters gives a much smaller square.](figures/related-letters.png)
+
+<details>
+<summary>Compare with the original 2022 figure</summary>
+
+![Original 2022 figure for related letters in the 2,315-word answer list.](figures/2022/related-letters.png)
+
+</details>
+
+## A noun and a verb can be the same answer
+
+A word like PLANT can name an object or describe an action. The original annotations gave **1,729** words a noun label, **1,060** a verb label, **611** an adjective label and **110** an adverb label. Those categories can overlap, so adding the bars would count many words twice.
+
+The labels also tell us where the comparison stops. The original vocabulary supplies noun and verb labels for **1,909** of the 1,994 published puzzles. Among those labeled days, **75.5%** could be nouns and **48.3%** could be verbs. The 85 days outside the old list have no original annotations. Their parts of speech are still open for study.
+
+![Horizontal bars show 1,441 published puzzles tagged as nouns, 922 as verbs, 497 as adjectives and 94 as adverbs. Categories overlap.](figures/parts-of-speech.png)
+
+<details>
+<summary>Compare with the original 2022 figure</summary>
+
+![Original 2022 figure for parts of speech in the 2,315-word answer list.](figures/2022/parts-of-speech.png)
+
+</details>
+
+## Would I still open with ROATE?
+
+The original study suggested ROATE from its letter frequencies. To test that idea, I played ROATE, its anagram ORATE, and RAISE against every original answer. Answers that produce the same five tile colors remain indistinguishable after that guess. For each possible answer I counted the size of its group, then averaged over all 2,315 answers with equal weight.
+
+<!-- openers:start -->
+| First guess | Average candidates left | Largest group left |
+| --- | ---: | ---: |
+| ROATE | 60.4 | 195 |
+| ORATE | 63.9 | 195 |
+| RAISE | 61.0 | 168 |
+<!-- openers:end -->
+
+Swapping the first two letters in ROATE leaves about **3.5 more candidates** on average. RAISE comes within one candidate of ROATE on average, has a smaller worst case and is itself an original answer. I’d pick **RAISE** if I cared about avoiding a difficult second turn. The experiment measures the first turn only and counts the answer itself in every group. [Try the guesses and compare their feedback](https://petephd.github.io/Wordle_Solutions/?opener=RAISE&pattern=00000#opening)
+
+## Data and methods
+
+The reference list gives each of 2,315 distinct words one vote. The archive gives each published day one vote, including return appearances. The samples overlap substantially. Their percentages describe these words and dates, and differences between eras alone cannot establish why an editor chose a word. The larger pool of guesses that the game accepts has a different purpose. [Data files, definitions and pinned archive](Data/README.md) · [Analysis notebook](Wordle_Solution_Analysis.ipynb)
+
+<details>
+<summary>Reproduce the charts and first-guess experiment</summary>
+
+From the repository root, with Python 3.11 or newer, run
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python build_report.py
+python -m unittest discover -s tests
+python -m jupyter lab Wordle_Solution_Analysis.ipynb
+```
+
+The build regenerates the nine updated article figures, the results tables and the standalone explorer from the checked-in data. Open `docs/index.html` in a browser to use the explorer offline. The notebook includes the per-letter tables and interactive controls for all eight analyses.
+
+</details>
+
+### The 2022 edition
+
+The original cover and all eight chart exports are preserved at their original resolution. They document what the project found when the answer list was still fixed. [Browse the original figures](figures/2022) · [Read the original article](https://medium.com/@PeterPhd/wordle-33b03657a133) · [Peter Nooteboom on LinkedIn](https://www.linkedin.com/in/peter-nooteboom/)
