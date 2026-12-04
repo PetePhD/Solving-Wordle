@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore eight Wordle charts. Compare the original answer list with published puzzle days and inspect the count behind every bar and square.">
-  <title>What makes a Wordle answer? · Peter Nooteboom</title>
+  <meta name="description" content="Which patterns in the original Wordle answer list still show up in daily puzzles? Explore letter positions, repeated letters, and opening guesses in eight interactive charts and a first-guess experiment.">
+  <title>Wordle Patterns · An interactive data study</title>
   <link rel="stylesheet" href="article.css">
   <script src="article.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#article">Skip to the study</a>
   <header class="masthead">
-    <a class="mast-title" href="#article">Wordle Analysis</a>
-    <nav aria-label="Project links"><a href="../index.html">Letter explorer</a><a href="https://github.com/PetePhD/Wordle_Solutions">GitHub</a></nav>
+    <a class="mast-title" href="#article">Wordle Patterns</a>
+    <nav aria-label="Project links"><a href="../index.html">Letter explorer</a><a href="https://github.com/PetePhD/Wordle-Patterns">GitHub</a></nav>
   </header>
   <main id="article">
     <p class="sr-only" id="chart-help">Tab to a chart value and use the arrow keys to explore. Home and End move to the first and last values. Escape dismisses the count.</p>
     <noscript><p>The figures below show all published puzzles. Enable JavaScript to switch samples and inspect counts.</p></noscript>
-    <article><h1 id="what-makes-a-wordle-answer">What makes a Wordle answer?</h1>
-<p><strong>A Wordle data study by Peter Nooteboom, PhD</strong> · December 2026</p>
-<p>When I first analyzed Wordle in 2022, you could cross a word off after it appeared. Then the very first answer came back. I revisited my original 2,315-word list alongside <strong>1,994 published puzzles</strong> to see which patterns still help when you have five squares and six guesses.</p>
-<p><a href="#letter-frequency">Go to the first chart</a> · <a href="../index.html?period=all">Explore the letters</a> · <a href="../index.html?opener=ROATE&amp;pattern=00000#opening">Try a first guess</a> · <a href="https://github.com/PetePhD/Wordle_Solutions/blob/main/Wordle_Solution_Analysis.ipynb">Read the notebook</a></p>
+    <article><h1 id="wordle-patterns">Wordle Patterns</h1>
+<p><strong>An interactive data study by Peter Nooteboom, PhD</strong> · December 2026</p>
+<p>Which patterns in the original Wordle answer list still show up in the daily puzzle? When I first analyzed Wordle in 2022, you could cross a word off after it appeared. Then the very first answer came back. I compared the <strong>2,315 original words</strong> with <strong>1,994 published puzzles</strong> to see where letters land, which ones repeat, and what a first guess can tell you.</p>
+<p><a href="#letter-frequency">Go to the first chart</a> · <a href="../index.html?period=all">Explore the letters</a> · <a href="../index.html?opener=ROATE&amp;pattern=00000#opening">Try a first guess</a> · <a href="https://github.com/PetePhD/Wordle-Patterns/blob/main/Wordle_Solution_Analysis.ipynb">Read the notebook</a></p>
 <p><img src="archive/cover.png" width="1600" height="900" loading="eager" alt="The original Wordle Analysis cover, spelled out in green, gray and gold tiles."></p>
 <h2 id="when-a-familiar-answer-comes-back">When a familiar answer comes back</h2>
 <p>Wordle gives everyone a five-letter puzzle each day. A green tile marks an exact match. Yellow means the letter belongs elsewhere. A gray tile means the answer has no further copy of that letter after the green and yellow matches have been accounted for.</p>
@@ -297,7 +297,7 @@
 
 <p>Swapping the first two letters in ROATE leaves about <strong>3.5 more candidates</strong> on average. RAISE comes within one candidate of ROATE on average, has a smaller worst case and is itself an original answer. I’d pick <strong>RAISE</strong> if I cared about avoiding a difficult second turn. The experiment measures the first turn only and counts the answer itself in every group. <a href="../index.html?opener=RAISE&amp;pattern=00000#opening">Try the guesses and compare their feedback</a></p>
 <h2 id="data-and-methods">Data and methods</h2>
-<p>The reference list gives each of 2,315 distinct words one vote. The archive gives each published day one vote, including return appearances. The samples overlap substantially. Their percentages describe these words and dates, and differences between eras alone cannot establish why an editor chose a word. The larger pool of guesses that the game accepts has a different purpose. <a href="https://github.com/PetePhD/Wordle_Solutions/blob/main/Data/README.md">Data files, definitions and pinned archive</a> · <a href="https://github.com/PetePhD/Wordle_Solutions/blob/main/Wordle_Solution_Analysis.ipynb">Analysis notebook</a></p>
+<p>The reference list gives each of 2,315 distinct words one vote. The archive gives each published day one vote, including return appearances. The samples overlap substantially. Their percentages describe these words and dates, and differences between eras alone cannot establish why an editor chose a word. The larger pool of guesses that the game accepts has a different purpose. <a href="https://github.com/PetePhD/Wordle-Patterns/blob/main/Data/README.md">Data files, definitions and pinned archive</a> · <a href="https://github.com/PetePhD/Wordle-Patterns/blob/main/Wordle_Solution_Analysis.ipynb">Analysis notebook</a></p>
 <details>
 <summary>Reproduce the charts and first-guess experiment</summary>
 
@@ -313,7 +313,7 @@ python -m jupyter lab Wordle_Solution_Analysis.ipynb
 </details>
 
 <h3 id="the-2022-edition">The 2022 edition</h3>
-<p>The original cover and all eight chart exports are preserved at their original resolution. They document what the project found when the answer list was still fixed. <a href="https://github.com/PetePhD/Wordle_Solutions/tree/main/figures/2022">Browse the original figures</a> · <a href="https://medium.com/@PeterPhd/wordle-33b03657a133">Read the original article</a> · <a href="https://www.linkedin.com/in/peter-nooteboom/">Peter Nooteboom on LinkedIn</a></p>
+<p>The original cover and all eight chart exports are preserved at their original resolution. They document what the project found when the answer list was still fixed. <a href="https://github.com/PetePhD/Wordle-Patterns/tree/main/figures/2022">Browse the original figures</a> · <a href="https://medium.com/@PeterPhd/wordle-33b03657a133">Read the original article</a> · <a href="https://www.linkedin.com/in/peter-nooteboom/">Peter Nooteboom on LinkedIn</a></p>
 </article>
   </main>
   <div id="chart-tooltip" hidden aria-hidden="true"><strong></strong><span class="count"></span><span class="context"></span></div>
