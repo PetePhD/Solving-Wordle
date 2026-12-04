@@ -4,16 +4,30 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from wordle_analysis import REUSE_START, load_study, profile, read_history
+from wordle_analysis import REUSE_START, feedback, load_study, opening_experiment, original_answers, profile, read_history
 
 
 class StudyTest(unittest.TestCase):
+    def test_feedback_uses_each_answer_letter_once(self):
+        self.assertEqual(feedback("EERIE", "TEPEE"), "12002")
+        self.assertEqual(feedback("LEVEL", "BELLE"), "12011")
+        self.assertEqual(feedback("RAISE", "RAISE"), "22222")
+
+    def test_first_guess_groups_match_the_article(self):
+        words = original_answers()
+        guesses = opening_experiment(words)
+        self.assertEqual(guesses["ROATE"]["00000"], {"answers": 195, "repeated": 90})
+        for patterns in guesses.values():
+            self.assertEqual(sum(v["answers"] for v in patterns.values()), len(words))
+            self.assertEqual(sum(v["repeated"] for v in patterns.values()), 749)
+
     def test_repeated_letters_and_partners_have_different_units(self):
         s = profile(["TEPEE", "TEPEE", "SLEEP"], {})
         self.assertEqual(s["n"], 3)
         self.assertEqual(s["distinct"], 2)
         self.assertEqual(s["letters"]["E"], 8)
         self.assertEqual(s["extra"]["E"], 5)
+        self.assertEqual(s["repeat_presence"]["E"], 3)
         self.assertEqual(s["presence"]["E"], 3)
         self.assertEqual(s["pairs"]["P"]["E"], 3)
         self.assertEqual(s["pairs"]["E"]["E"], 0)

@@ -1,170 +1,259 @@
-"""Figures used by the notebook, the README and the offline research report."""
+"""Reproduce the visual grammar of the eight 2022 Wordle exports for any sample."""
 
 from string import ascii_uppercase
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.ticker import MaxNLocator, PercentFormatter
+from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
 
 from wordle_analysis import PARTS
 
-INK, MUTED, GRID = "#1b303e", "#4b6170", "#dce4e6"
-ORIGINAL, PLAYED = "#66798d", "#087b79"
-HEAT = LinearSegmentedColormap.from_list("wordle_teal", ["#f5f8f4", "#98cec0", "#278b86", "#133e55"])
-HEAT.set_bad("#e2e6e6")
+# Solid fills sampled from the author's exported PNGs.
+VOWEL, CONSONANT, BOTH = "#5a86c2", "#dd974b", "#d3b959"
+CATEGORIES = ["#3573a1", "#e0802e", "#3f953b", "#be363f", "#9467bd"]
+NUMBER_NAMES = ["Zero", "One", "Two", "Three", "Four", "Five"]
 
 
-def page(title, subtitle, *, columns=1, size=(10.2, 4.4), left=.09, top=.73, bottom=.16):
-    fig, axes = plt.subplots(1, columns, figsize=size, squeeze=False)
-    fig.set_facecolor("white")
-    fig.text(.045, .95, title, ha="left", va="top", fontsize=19, weight="bold", color=INK)
-    fig.text(.046, .95 - .43 / size[1], subtitle, va="top", fontsize=10, color=MUTED)
-    fig.subplots_adjust(left=left, right=.96, top=top, bottom=bottom, wspace=.16)
-    for ax in axes.flat:
-        ax.set_axisbelow(True)
-        ax.tick_params(colors=MUTED, length=0, labelsize=9, pad=5)
-        for spine in ax.spines.values():
-            spine.set_visible(False)
-    return fig, list(axes.flat)
-
-
-def share(values, denominator):
-    return [100 * value / denominator if denominator else np.nan for value in values]
-
-
-def comparison(ax, ticks, baseline, sample, label):
-    x = np.arange(len(ticks))
-    ax.bar(x - .19, baseline, .36, color=ORIGINAL, label="Original answer list")
-    ax.bar(x + .19, sample, .36, color=PLAYED, label=label)
-    ax.set_xticks(x, labels=ticks)
-    ax.yaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-    ax.grid(axis="y", color=GRID, linewidth=.7)
-    ax.margins(x=.025)
-
-
-def legend(ax):
-    ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=INK)
-
-
-def sample_note(sample):
-    return f'{sample["label"]} · {sample["n"]:,} puzzle days'
-
-
-def history_figure(study):
-    periods = [study[k] for k in ("early", "edited", "reuse") if k in study]
-    fig, axes = page("How did the answers change?", f'Published puzzles through {study["all"]["end"]} · each date has equal weight',
-                     columns=3, size=(11.2, 4.3), left=.18, top=.65, bottom=.16)
-    period_names = {"Before the dedicated editor": "Before editor",
-                    "Editorial selection before reuse": "Edited, before reuse",
-                    "Answer reuse period": "Reuse period"}
-    largest = max(100 * s[field] / s["n"] for s in periods for field in ("repeated", "outside", "reused"))
-    ceiling = max(10, int(np.ceil((largest + 4) / 10)) * 10)
-    for ax, (metric, title) in zip(axes, [("repeated", "Contains a repeated letter"),
-                                        ("outside", "Outside original list"), ("reused", "Answer used earlier")]):
-        values = [100 * s[metric] / s["n"] for s in periods]
-        ax.barh(range(len(periods)), values, color=PLAYED, height=.46)
-        ax.set_title(title, loc="left", fontsize=11, color=INK, pad=12, weight="bold")
-        ax.set_yticks(range(len(periods)))
-        ax.set_yticklabels([f'{period_names[s["label"]]}\n{s["n"]:,} puzzles' for s in periods] if ax is axes[0] else [])
-        ax.invert_yaxis()
-        ax.set_xlim(0, ceiling)
-        ax.xaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
-        ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-        ax.grid(axis="x", color=GRID, linewidth=.7)
-        for i, v in enumerate(values):
-            ax.text(v + .8, i, f"{v:.1f}%", va="center", color=INK, fontsize=9)
+def sheet(title, subtitle, note=None):
+    fig = plt.figure(figsize=(16, 9), dpi=100, facecolor="white")
+    fig.text(.009, .993, title, va="top", fontsize=19, weight="bold", color="#191919")
+    fig.text(.010, .954, subtitle, va="top", fontsize=14, color="#242424")
+    if note:
+        fig.text(.010, .009, note, va="bottom", fontsize=10.5, color="#555555")
     return fig
+
+
+def frame(ax, grid_axis):
+    ax.set_facecolor("white")
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color("#151515")
+        spine.set_linewidth(.85)
+    ax.tick_params(labelsize=12, colors="#111111", length=3, width=.7)
+    ax.grid(visible=True, axis=grid_axis, color="#888888", linewidth=.8, linestyle=(0, (1, 6)))
+    ax.set_axisbelow(False)
+
+
+def sample_description(sample):
+    if "start" not in sample:
+        return f'the original list of {sample["n"]:,} words'
+    return f'{sample["n"]:,} published puzzles, {sample["start"]} to {sample["end"]}'
+
+
+def letter_color(letter):
+    if letter in "AEIOU":
+        return VOWEL
+    return BOTH if letter == "Y" else CONSONANT
+
+
+def letter_key(ax):
+    handles = [Patch(facecolor=color, edgecolor=color, label=name)
+               for name, color in [("Vowel", VOWEL), ("Consonant", CONSONANT), ("Both (Y)", BOTH)]]
+    ax.legend(handles=handles, loc="upper right", framealpha=1, fontsize=12)
+
+
+def bar_letters(ax, letters, counts):
+    x = np.arange(len(letters))
+    colors = [letter_color(c) for c in letters]
+    ax.bar(x, [counts[c] for c in letters], width=.78, color=colors, edgecolor=colors, linewidth=.8)
+    ax.set_xticks(x, labels=letters)
+    ax.set_xlim(-.5, len(x) - .5)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=8, integer=True))
+    frame(ax, "y")
 
 
 def letter_frequency(base, sample):
-    letters = sorted(ascii_uppercase, key=lambda c: -base["letters"][c])
-    fig, (ax,) = page("Which letters are most frequent?", "Share of all letter positions · a repeated letter counts at each position")
-    values = [share([s["letters"][c] for c in letters], s["n"] * 5) for s in (base, sample)]
-    comparison(ax, letters, *values, sample["label"])
-    legend(ax)
+    counts = sample["letters"]
+    ranked = sorted(ascii_uppercase, key=lambda c: (-counts[c], c))
+    fig = sheet("Wordle Solutions: Letter Frequency", f"Frequency of letters in {sample_description(sample)}. Each occupied square counts once.")
+    ax = fig.add_axes([.054, .040, .940, .847])
+    bar_letters(ax, ranked, counts)
+    ax.set_title("Letter Frequency in the Selected Answers", fontsize=13, weight="bold", pad=5)
+    ax.set_ylabel("Letter Frequency", fontsize=14)
+    letter_key(ax)
     return fig
 
 
+def percent_axis(ax, levels, labels, ylabel=""):
+    ax.set_xlim(0, 100)
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_yticks(levels, labels=labels)
+    ax.set_ylim(-.5, len(levels) - .5)
+    ax.set_xlabel("Percentage of Answers", fontsize=14)
+    ax.set_ylabel(ylabel, fontsize=14)
+    frame(ax, "x")
+
+
+def count_label(ax, pct, y, count, sample):
+    unit = "Puzzle" if "start" in sample else "Word"
+    if count != 1:
+        unit += "s"
+    near_end = pct > 90
+    x = pct - 1 if near_end else pct + 1.1
+    ax.text(x, y, f"{count:,}\n{unit}", fontsize=12, weight="bold", va="center",
+            ha="right" if near_end else "left", linespacing=1.05, color="#171717")
+
+
 def vowel_counts(base, sample):
-    fig, axes = page("How many vowels does an answer contain?", "Share of words by spelling convention · repeated vowels count at each position", columns=2)
-    for ax, (key, title) in zip(axes, [("vowels", "A, E, I, O, U"), ("vowels_y", "A, E, I, O, U and every Y")]):
-        values = [share([s[key][i] for i in range(6)], s["n"]) for s in (base, sample)]
-        comparison(ax, range(6), *values, sample["label"])
-        ax.set_title(title, color=INK, fontsize=11)
-        ax.set_xlabel("Vowels per answer", color=MUTED)
-        ax.set_ylim(0, 85)
-    legend(axes[-1])
+    fig = sheet("Wordle Solutions: Number of Vowels in Each Word",
+                f"Share of answers with a given number of vowels in {sample_description(sample)}.",
+                "NOTE: The gold series includes every written Y. The original 2022 figure included Y only when it functioned as a vowel.")
+    ax = fig.add_axes([.059, .089, .924, .824])
+    levels = np.arange(6)
+    for key, label, color, offset in [("vowels", "A, E, I, O, U", VOWEL, .20),
+                                      ("vowels_y", "A, E, I, O, U, & Y", BOTH, -.20)]:
+        counts = [sample[key][int(k)] for k in levels]
+        rates = 100 * np.array(counts) / sample["n"]
+        ax.barh(levels + offset, rates, height=.39, color=color, edgecolor=color, label=label)
+        for y, rate, count in zip(levels + offset, rates, counts):
+            count_label(ax, rate, y, count, sample)
+    percent_axis(ax, levels, NUMBER_NAMES, "Number of Vowels")
+    ax.legend(loc="upper right", fontsize=12, framealpha=1)
     return fig
 
 
 def position_leaders(base, sample):
-    fig, axes = page("Which letters lead each position?", sample_note(sample) + " · share of puzzle days with each letter in that slot",
-                     columns=5, size=(11, 4.5), left=.05, top=.68, bottom=.16)
-    ceiling = max(max(slot.values()) for slot in sample["slots"]) * 100 / sample["n"] + 7
+    fig = sheet("Wordle Solutions: Top Positional Letter Frequency",
+                f"Top five letters in each position in {sample_description(sample)}. Colors identify vowels, consonants and Y.")
+    axes = fig.subplots(1, 5, sharey=True)
+    fig.subplots_adjust(left=.047, right=.994, top=.886, bottom=.039, wspace=.07)
     for i, (ax, slot) in enumerate(zip(axes, sample["slots"])):
-        leaders = sorted(slot, key=lambda c: (-slot[c], c))[:5]
-        rates = share([slot[c] for c in leaders], sample["n"])
-        ax.barh(range(len(leaders)), rates, height=.56, color=PLAYED)
-        ax.set_yticks(range(len(leaders)), labels=leaders)
-        ax.invert_yaxis()
-        ax.set_xlim(0, ceiling)
-        ax.set_xticks([])
-        ax.set_title(f"Position {i + 1}", fontsize=11, color=INK)
-        for y, v in enumerate(rates):
-            ax.text(v + .35, y, f"{v:.0f}%", fontsize=8, va="center", color=INK)
+        ranked = sorted(ascii_uppercase, key=lambda c: (-slot[c], c))[:5]
+        bar_letters(ax, ranked, slot)
+        ax.set_title(f"Position {i + 1}", fontsize=13, weight="bold", pad=5)
+        ax.tick_params(axis="y", length=3 if i == 0 else 0)
+    axes[0].set_ylabel("Letter Frequency", fontsize=14)
+    letter_key(axes[-1])
     return fig
 
 
+def squares(ax, x, y, rates, area):
+    # Marker area uses a shared percentage scale. Color spans the range within each letter strip.
+    if np.isfinite(rates).any():
+        ax.scatter(x, y, s=area * rates, c=rates, cmap="RdBu", marker="s", linewidths=.5, zorder=3)
+
+
 def letter_positions(base, sample):
-    fig, (ax,) = page("Where does each letter land?", sample_note(sample) + " · each column distributes one letter's occurrences across five positions",
-                     size=(11.3, 4.6), left=.085, top=.70, bottom=.14)
-    matrix = [[share([slot[c]], sample["letters"][c])[0] for c in ascii_uppercase] for slot in sample["slots"]]
-    im = ax.imshow(matrix, cmap=HEAT, aspect="auto", interpolation="nearest", vmin=0, vmax=100)
-    ax.set_xticks(range(26), labels=list(ascii_uppercase))
-    ax.set_yticks(range(5), labels=[f"Slot {i}" for i in range(1, 6)])
-    fig.colorbar(im, ax=ax, pad=.025, aspect=13, format=PercentFormatter(100))
+    fig = sheet("Common Wordle Letter Positions",
+                f"Where each letter falls in {sample_description(sample)}. Larger squares mark higher shares.",
+                "NOTE: Each letter’s five shares sum to 100%. Within a strip, red marks the least common positions and blue the most common.")
+    axes = fig.subplots(13, 2)
+    fig.subplots_adjust(left=.022, right=.992, top=.889, bottom=.044, wspace=.060, hspace=.31)
+    positions = np.arange(1, 6)
+    for i, letter in enumerate(ascii_uppercase):
+        row, column = i % 13, i // 13
+        ax = axes[row, column]
+        total = sample["letters"][letter]
+        if total:
+            rates = np.array([slot[letter] * 100 / total for slot in sample["slots"]])
+            squares(ax, positions, np.zeros(5), rates, 8.4)
+        ax.set_xlim(.8, 5.2)
+        ax.set_ylim(-1, 1)
+        ax.set_xticks(positions)
+        ax.xaxis.tick_top()
+        ax.set_yticks([])
+        ax.set_ylabel(letter, rotation=0, va="center", labelpad=10, fontsize=12, weight="bold")
+        frame(ax, "x")
+        ax.tick_params(length=0, labeltop=row == 0, pad=3)
     return fig
 
 
 def repeated_letters(base, sample):
-    letters = sorted(ascii_uppercase, key=lambda c: -base["extra"][c])[:12]
-    fig, (ax,) = page("Which letters are repeated most?", "Extra copies per 100 answers · the twelve highest letters in the original list")
-    values = [share([s["extra"][c] for c in letters], s["n"]) for s in (base, sample)]
-    comparison(ax, letters, *values, sample["label"])
-    ax.yaxis.set_major_formatter("{x:g}")
-    legend(ax)
+    counts = sample["extra"]
+    ranked = sorted(ascii_uppercase, key=lambda c: (-counts[c], c))
+    fig = sheet("Commonly Repeated Wordle Letters",
+                f"Extra copies of each letter within a single answer in {sample_description(sample)}.",
+                "NOTE: Each appearance after the first counts as a repeat. The three E’s in TEPEE contribute two repeats.")
+    ax = fig.add_axes([.049, .072, .943, .841])
+    bar_letters(ax, ranked, counts)
+    ax.set_ylabel("Number of Repeats", fontsize=14)
+    letter_key(ax)
     return fig
 
 
 def unique_letters(base, sample):
-    fig, (ax,) = page("How often are all five letters different?", "Share of answers by number of distinct letters")
-    values = [share([s["unique"][i] for i in range(1, 6)], s["n"]) for s in (base, sample)]
-    comparison(ax, range(1, 6), *values, sample["label"])
-    ax.set_xlabel("Distinct letters per answer", color=MUTED)
-    ax.legend(loc="upper left", frameon=False, fontsize=9, labelcolor=INK)
+    fig = sheet("Wordle Solutions: Unique Letters in Each Word",
+                f"Share with each number of distinct letters in {sample_description(sample)}. GLOOM has four distinct letters.")
+    ax = fig.add_axes([.058, .068, .926, .842])
+    for i in range(1, 6):
+        count = sample["unique"][i]
+        rate = count * 100 / sample["n"]
+        color = CATEGORIES[5 - i]
+        ax.barh(i - 1, rate, height=.79, color=color, edgecolor=color)
+        count_label(ax, rate, i - 1, count, sample)
+    percent_axis(ax, range(5), NUMBER_NAMES[1:], "Number of Unique Letters")
     return fig
 
 
 def related_letters(base, sample):
-    fig, (ax,) = page("Which letters occur together?", sample_note(sample) + " · within answers containing the row letter, share also containing the column letter",
-                     size=(10.5, 7.9), left=.09, top=.83, bottom=.09)
-    matrix = [[np.nan if c == d else share([sample["pairs"][c][d]], sample["presence"][c])[0]
-               for d in ascii_uppercase] for c in ascii_uppercase]
-    im = ax.imshow(matrix, cmap=HEAT, interpolation="nearest", vmin=0, vmax=100, aspect="auto")
-    ax.set_xticks(range(26), labels=list(ascii_uppercase))
-    ax.set_yticks(range(26), labels=list(ascii_uppercase))
-    ax.set_xlabel("Other letter", color=MUTED)
-    ax.set_ylabel("Given letter", color=MUTED)
-    fig.colorbar(im, ax=ax, shrink=.8, pad=.03, format=PercentFormatter(100))
+    fig = sheet("Related Wordle Letters",
+                f"Given a letter across the top, which letters appear with it? Larger squares mark higher shares in {sample_description(sample)}.",
+                "NOTE: Size shows the share of answers containing the given letter. Color ranks partners within each column. The diagonal measures a second copy.")
+    axes = fig.subplots(1, 26)
+    fig.subplots_adjust(left=.022, right=.992, top=.890, bottom=.049, wspace=.29)
+    rows = np.arange(26)
+    for i, (ax, given) in enumerate(zip(axes, ascii_uppercase)):
+        eligible = sample["presence"][given]
+        if eligible:
+            counts = [sample["repeat_presence"][given] if partner == given else sample["pairs"][given][partner]
+                      for partner in ascii_uppercase]
+            squares(ax, np.zeros(26), rows, np.array(counts) * 100 / eligible, 4.)
+        ax.set_xlim(-1, 1)
+        ax.set_ylim(26.2, -1.2)
+        ax.set_xticks([])
+        ax.set_yticks(rows, labels=list(ascii_uppercase))
+        ax.set_title(given, fontsize=12, weight="bold", pad=5)
+        frame(ax, "y")
+        ax.tick_params(length=0, labelleft=i == 0, labelsize=11, pad=3)
     return fig
 
 
 def parts_of_speech(base, sample):
-    fig, (ax,) = page("What kinds of words are in the list?", "Share among rows with a known label for that part of speech · a word can carry several labels")
-    values = [[share([s["tagged"][part]], s["known"][part])[0] for part in PARTS] for s in (base, sample)]
-    comparison(ax, PARTS, *values, sample["label"])
-    legend(ax)
+    fig = sheet("Wordle Solutions: Parts of Speech",
+                f"Share of labeled answers that qualify for each part of speech in {sample_description(sample)}.",
+                "NOTE: Labels come from the original Vocabulary.com and Merriam-Webster annotations. A word can have several labels. Each bar uses its known labels.")
+    ax = fig.add_axes([.026, .096, .957, .817])
+    for i, part in enumerate(PARTS):
+        y = len(PARTS) - 1 - i
+        count, known = sample["tagged"][part], sample["known"][part]
+        if not known:
+            ax.text(1, y, "No labels", va="center", fontsize=12)
+            continue
+        rate = 100 * count / known
+        ax.barh(y, rate, height=.8, color=CATEGORIES[i], edgecolor=CATEGORIES[i])
+        count_label(ax, rate, y, count, sample)
+    percent_axis(ax, range(len(PARTS)), list(reversed(PARTS)))
+    ax.tick_params(axis="y", labelrotation=90)
+    for label in ax.get_yticklabels():
+        label.set_verticalalignment("center")
+    return fig
+
+
+def history_figure(study):
+    fig = sheet("Wordle Answers Across Three Eras",
+                f"Share of published puzzle days with each feature, from {study['all']['start']} through {study['all']['end']}.",
+                "NOTE: An answer is reused if it appeared on any earlier puzzle day. A repeated letter is an extra copy within the same answer.")
+    ax = fig.add_axes([.155, .105, .826, .80])
+    fields = ["reused", "outside", "repeated"]
+    periods = [("early", "Before editor"), ("edited", "Edited, before reuse"), ("reuse", "Answer reuse period")]
+    top = 0
+    for i, (key, name) in enumerate(periods):
+        if key not in study:
+            continue
+        s = study[key]
+        y = np.arange(3) + (1 - i) * .24
+        rates = np.array([100 * s[field] / s["n"] for field in fields])
+        top = max(top, rates.max())
+        ax.barh(y, rates, height=.22, color=CATEGORIES[i], label=f"{name} ({s['n']:,} days)")
+        for y_i, rate, field in zip(y, rates, fields):
+            ax.text(rate + .5, y_i, f"{rate:.1f}%  ({s[field]:,})", va="center", fontsize=12, weight="bold")
+    ax.set_yticks(range(3), labels=["Used on an earlier day", "Outside original list", "Has a repeated letter"])
+    ax.set_xlim(0, max(50, int(np.ceil((top + 8) / 10) * 10)))
+    ax.set_ylim(-.55, 2.55)
+    ax.set_xlabel("Percentage of Puzzle Days", fontsize=14)
+    ax.legend(loc="lower right", framealpha=1, fontsize=12)
+    frame(ax, "x")
     return fig
 
 

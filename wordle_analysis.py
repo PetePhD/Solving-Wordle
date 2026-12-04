@@ -14,6 +14,7 @@ FIRST_GAME = date(2021, 6, 19)
 EDITOR_START = date(2022, 11, 7)
 REUSE_START = date(2026, 2, 2)
 PARTS = ("Noun", "Verb", "Adjective", "Adverb")
+OPENERS = ("ROATE", "ORATE", "RAISE", "SLATE", "LEVEL")
 PERIODS = {
     "original": "Original answer list",
     "all": "All played puzzles",
@@ -41,6 +42,43 @@ def checked_word(value):
     return value.upper()
 
 
+def original_answers():
+    words = [checked_word(row["word"]) for row in read_csv("valid_solutions.csv")]
+    if not words or len(words) != len(set(words)):
+        raise ValueError("The original answer list must contain unique words.")
+    return words
+
+
+def feedback(guess, answer):
+    """Encode gray, yellow and green tiles as 0, 1 and 2."""
+    tiles = ["0"] * 5
+    remaining = Counter()
+    for i, (letter, target) in enumerate(zip(guess, answer, strict=True)):
+        if letter == target:
+            tiles[i] = "2"
+        else:
+            remaining[target] += 1
+    for i, letter in enumerate(guess):
+        if tiles[i] == "0" and remaining[letter] > 0:
+            tiles[i] = "1"
+            remaining[letter] -= 1
+    return "".join(tiles)
+
+
+def opening_experiment(words):
+    """Group the original answers by the feedback each opening guess would give."""
+    results = {}
+    for guess in OPENERS:
+        patterns = {}
+        for answer in words:
+            pattern = feedback(guess, answer)
+            group = patterns.setdefault(pattern, {"answers": 0, "repeated": 0})
+            group["answers"] += 1
+            group["repeated"] += len(set(answer)) < 5
+        results[guess] = patterns
+    return results
+
+
 def read_history(path):
     source = json.loads(path.read_text(encoding="utf-8"))
     played = source["played"]
@@ -63,6 +101,7 @@ def profile(words, tags):
     """Count each input row once. Repeated answers in a dated sample retain their weight."""
     slots = [Counter() for _ in range(5)]
     letters, presence, repeats = Counter(), Counter(), Counter()
+    repeat_presence = Counter()
     pairs = {letter: Counter() for letter in ascii_uppercase}
     unique, vowels, vowels_y = Counter(), Counter(), Counter()
     tagged, known = Counter(), Counter()
@@ -77,6 +116,8 @@ def profile(words, tags):
             slots[i][letter] += 1
         for letter, count in counts.items():
             repeats[letter] += count - 1
+            if count >= 2:
+                repeat_presence[letter] += 1
             pairs[letter].update(counts.keys() - {letter})
         if word in tags:
             for label in PARTS:
@@ -88,15 +129,13 @@ def profile(words, tags):
         "n": len(words), "distinct": len(set(words)),
         "repeated": len(words) - unique[5],
         "letters": letters, "presence": presence, "slots": slots,
-        "extra": repeats, "pairs": pairs, "unique": unique,
+        "extra": repeats, "repeat_presence": repeat_presence, "pairs": pairs, "unique": unique,
         "vowels": vowels, "vowels_y": vowels_y, "tagged": tagged, "known": known,
     }
 
 
 def load_study():
-    original = [checked_word(row["word"]) for row in read_csv("valid_solutions.csv")]
-    if len(original) != len(set(original)) or not original:
-        raise ValueError("The original answer list must contain unique words.")
+    original = original_answers()
     original_set = set(original)
     tags = {checked_word(row["word"]): row for row in read_csv("POSsolutions.csv")}
     history = read_history(DATA / "played_5.json")

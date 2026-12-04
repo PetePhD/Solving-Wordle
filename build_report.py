@@ -1,4 +1,4 @@
-"""Rebuild the nine repository figures and standalone interactive report."""
+"""Rebuild the article figures, result tables and standalone interactive report."""
 
 import json
 from pathlib import Path
@@ -8,12 +8,20 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from study_figures import FIGURES, history_figure
-from wordle_analysis import load_study
+from wordle_analysis import load_study, opening_experiment, original_answers
 
 ROOT = Path(__file__).resolve().parent
 
 
-def update_readme(study):
+def replace_table(text, name, lines):
+    before, start, rest = text.partition(f"<!-- {name}:start -->")
+    _, end, after = rest.partition(f"<!-- {name}:end -->")
+    if not start or not end:
+        raise ValueError(f"README is missing its {name} section.")
+    return before + start + "\n" + "\n".join(lines) + "\n" + end + after
+
+
+def update_readme(study, openers):
     archive, original = study["all"], study["original"]
     def rate(count, size):
         return f"{count:,} ({100 * count / size:.1f}%)"
@@ -32,31 +40,37 @@ def update_readme(study):
             counts = [rate(s[field], s["n"]) for field in ("repeated", "outside", "reused")]
             lines.append(f'| {s["label"]} | {s["n"]:,} | ' + " | ".join(counts) + " |")
     file = ROOT / "README.md"
-    before, start, rest = file.read_text(encoding="utf-8").partition("<!-- results:start -->")
-    _, end, after = rest.partition("<!-- results:end -->")
-    if not start or not end:
-        raise ValueError("README is missing its generated results section.")
-    file.write_text(before + start + "\n" + "\n".join(lines) + "\n" + end + after, encoding="utf-8")
+    article = replace_table(file.read_text(encoding="utf-8"), "results", lines)
+    rows = ["| First guess | Average candidates left | Largest group left |",
+            "| --- | ---: | ---: |"]
+    for guess in ("ROATE", "ORATE", "RAISE"):
+        sizes = [group["answers"] for group in openers[guess].values()]
+        average = sum(n * n for n in sizes) / sum(sizes)
+        rows.append(f"| {guess} | {average:.1f} | {max(sizes):,} |")
+    file.write_text(replace_table(article, "openers", rows), encoding="utf-8")
 
 
 def main():
     study, _ = load_study()
+    openers = opening_experiment(original_answers())
     charts = ROOT / "figures"
     charts.mkdir(exist_ok=True)
     for name, make_figure in FIGURES.items():
         fig = make_figure(study["original"], study["all"])
-        fig.savefig(charts / f"{name}.png", dpi=140, facecolor="white")
+        fig.savefig(charts / f"{name}.png", dpi=100, facecolor="white")
         plt.close(fig)
     fig = history_figure(study)
-    fig.savefig(charts / "answer-history.png", dpi=140, facecolor="white")
+    fig.savefig(charts / "answer-history.png", dpi=100, facecolor="white")
     plt.close(fig)
 
     report = ROOT / "docs"
     report.mkdir(exist_ok=True)
     data = json.dumps(study, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
     template = (ROOT / "report_template.html").read_text(encoding="utf-8")
-    (report / "index.html").write_text(template.replace("__STUDY_DATA__", data), encoding="utf-8")
-    update_readme(study)
+    opening_data = json.dumps(openers, separators=(",", ":"))
+    html = template.replace("__STUDY_DATA__", data).replace("__OPENING_DATA__", opening_data)
+    (report / "index.html").write_text(html, encoding="utf-8")
+    update_readme(study, openers)
 
 
 if __name__ == "__main__":

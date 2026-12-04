@@ -11,4 +11,6 @@ The archived JSON is pinned to [revision 894be7f](https://github.com/johnfoland/
 
 The November 7, 2022 boundary follows the [NYT announcement of editorial selection](https://www.nytimes.com/2022/11/07/crosswords/wordle-editor.html). February 2, 2026 is the start of answer reuse announced in the January 28 Gameplay newsletter and the date of the first reused word in this snapshot. [Newsletter statement reproduced by Tom's Guide](https://www.tomsguide.com/gaming/wordle-just-confirmed-major-change-for-next-week-and-its-controversial)
 
+The eight 2022 chart exports and their cover preserve the original results. The new letter-pair figure counts each partner once per answer. Its diagonal gives the share of answers containing the selected letter that have at least two copies of it. The 2022 vowel figure used per-word judgments about Y. The new figures compare two reproducible spelling rules. [Original figure exports](../figures/2022)
+
 To refresh the study, take a dated upstream revision covering completed puzzles, replace `played_5.json`, and record its revision, digest and coverage here. Update the pinned archive link in the report template and run `python build_report.py` and the tests from the repository root. Run all notebook cells and save to refresh its embedded figures and data tables. The original CSVs stay available for comparisons across snapshots.

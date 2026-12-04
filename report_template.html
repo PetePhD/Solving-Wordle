@@ -6,12 +6,12 @@
   <meta name="description" content="Compare the original Wordle answer list with dated puzzle history. Explore letter positions, repeats, and co-occurrence by period.">
   <title>How have Wordle answers changed?</title>
   <style>
-    :root { color-scheme: light; --ink:#192f38; --muted:#495e65; --line:#cfdbd8; --study:#00736e; --ref:#64778e; --pale:#eef3ef; }
+    :root { color-scheme: light; --ink:#191919; --muted:#555; --line:#d1d1d1; --study:#ae571c; --ref:#5a86c2; --pale:#f3f3f3; }
     * { box-sizing:border-box; }
-    body { margin:0; background:#fbfcf8; color:var(--ink); font:16px/1.5 "DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    body { margin:0; background:white; color:var(--ink); font:16px/1.5 "DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     main { max-width:1010px; margin:auto; padding:clamp(18px,5vw,62px) clamp(16px,5vw,56px); }
     h1,h2,p,dl,dd,figure { margin:0; }
-    h1,h2 { font-family:Baskervville,Georgia,serif; font-weight:500; line-height:1.1; }
+    h1,h2 { font-weight:700; line-height:1.1; }
     h1 { font-size:clamp(2.3rem,6vw,4.5rem); letter-spacing:-.045em; max-width:16em; }
     h2 { font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-.025em; }
     a { color:var(--study); text-underline-offset:3px; }
@@ -21,7 +21,7 @@
     section { margin-top:28px; }
     select { color:var(--ink); background:#fff; border:1px solid #96a8a5; border-radius:5px; min-height:42px; padding:6px 26px 6px 9px; font:inherit; max-width:100%; }
     label { display:grid; gap:4px; color:var(--muted); font-size:.85rem; font-weight:600; }
-    select:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid var(--study); outline-offset:3px; }
+    select:focus-visible, summary:focus-visible, a:focus-visible, button:focus-visible { outline:3px solid var(--study); outline-offset:3px; }
     .period { display:flex; flex-wrap:wrap; align-items:end; gap:6px 18px; }
     .period-info,.caption,.note { color:var(--muted); font-size:.94rem; }
     .period-info { align-self:end; padding-bottom:8px; }
@@ -54,6 +54,14 @@
     details { margin-top:26px; padding-top:15px; border-top:1px solid var(--line); }
     summary { font-weight:600; cursor:pointer; }
     details p { margin:9px 0 0; max-width:75ch; }
+    .study-link { display:inline-block; margin-top:10px; }
+    .feedback { display:grid; grid-template-columns:repeat(5,minmax(0, 4.4rem)); gap:5px; margin:12px 0; }
+    .tile { display:grid; place-content:center; gap:1px; min-height:56px; padding:4px 0; font:inherit; border:1px solid transparent; border-radius:3px; color:white; background:#526063; cursor:pointer; }
+    .tile strong { font-size:1.45rem; line-height:1.05; }
+    .tile small { font-size:.72rem; }
+    .tile[data-state="1"] { background:#e3bf68; color:#362508; }
+    .tile[data-state="2"] { background:#166349; }
+    #opening-result { font-variant-numeric:tabular-nums; margin:10px 0 0; max-width:65ch; }
     @media(max-width:540px) {
       .metrics { grid-template-columns:1fr; }
       .metric { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:6px 0; }
@@ -71,7 +79,8 @@
   <header>
     <p class="byline">Wordle Solutions Analysis · Peter Nooteboom, PhD</p>
     <h1>How have Wordle answers changed?</h1>
-    <p class="intro">Compare the original word list with the answers published each day. Choose a period, then follow a letter through the five positions.</p>
+    <p class="intro">Compare the original word list with published puzzles. Follow one letter through the five positions or try a first guess and change the colors on its tiles.</p>
+    <a class="study-link" href="https://github.com/PetePhD/Wordle_Solutions#readme">Read the full study and view all eight charts</a>
   </header>
   <noscript>This explorer uses JavaScript. The notebook and README include static figures for the same data.</noscript>
   <section aria-label="Puzzle sample">
@@ -99,6 +108,13 @@
     <p id="pair-caption" class="caption"></p>
     <table><thead><tr><th scope="col">Other letter</th><th scope="col">Original list</th><th scope="col">Selected sample</th></tr></thead><tbody id="pairs"></tbody></table>
   </section>
+  <section class="section-rule" id="opening" aria-labelledby="opening-title">
+    <h2 id="opening-title">What do five tiles leave you?</h2>
+    <p class="caption">Test a first guess against the original 2,315-word list. Change a tile to cycle through absent, elsewhere and exact. Each count includes every original answer that would give that feedback.</p>
+    <div class="controls"><label>First guess<select id="opener"></select></label></div>
+    <div class="feedback" id="feedback" role="group" aria-label="Feedback for the five letters"></div>
+    <p id="opening-result" aria-live="polite"></p>
+  </section>
   <details>
     <summary>Methods and sources</summary>
     <p>The reference list weights each of its 2,315 distinct words once. The archive weights each published puzzle day once. An answer counts as reused if it appeared on any earlier date in the full archive, including dates outside the selected period. An answer can have a repeated letter on its first appearance.</p>
@@ -107,6 +123,7 @@
   </details>
 </main>
 <script type="application/json" id="study-data">__STUDY_DATA__</script>
+<script type="application/json" id="opening-data">__OPENING_DATA__</script>
 <script>
   'use strict';
   const study = JSON.parse(document.getElementById('study-data').textContent);
@@ -188,10 +205,55 @@
   const periods = ['all','early','edited','reuse',...Object.keys(study).filter(k => /^\d{4}$/.test(k)).sort()];
   for (const key of periods.filter(k => study[k])) period.add(new Option(study[key].label,key));
   for (const c of letters) letter.add(new Option(c,c));
-  period.value = study.reuse ? 'reuse' : 'all';
-  letter.value = 'E';
+  const query = new URLSearchParams(location.search);
+  period.value = periods.includes(query.get('period')) && study[query.get('period')]
+    ? query.get('period') : (study.reuse ? 'reuse' : 'all');
+  const initialLetter = (query.get('letter') || '').toUpperCase();
+  letter.value = letters.includes(initialLetter) ? initialLetter : 'E';
+  measure.value = query.get('measure') === 'occurrences' ? 'occurrences' : 'answers';
   for (const control of [period, letter, measure]) control.addEventListener('change',render);
   render();
+
+  const openers = JSON.parse(document.getElementById('opening-data').textContent);
+  const opener = document.getElementById('opener');
+  for (const word of Object.keys(openers)) opener.add(new Option(word,word));
+  const initialGuess = (query.get('opener') || '').toUpperCase();
+  opener.value = Object.hasOwn(openers, initialGuess) ? initialGuess : 'ROATE';
+  const initialPattern = query.get('pattern') || '';
+  const tiles = Array.from(/^[012]{5}$/.test(initialPattern) ? initialPattern : '00000', Number);
+  const states = ['Absent', 'Elsewhere', 'Exact'];
+  const buttons = tiles.map((_, i) => {
+    const button = element('button', undefined, 'tile');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      tiles[i] = (tiles[i] + 1) % states.length;
+      renderOpening();
+    });
+    document.getElementById('feedback').append(button);
+    return button;
+  });
+  function renderOpening() {
+    buttons.forEach((button, i) => {
+      const letter = opener.value[i];
+      const state = states[tiles[i]];
+      button.dataset.state = tiles[i];
+      button.replaceChildren(element('strong', letter), element('small', state));
+      button.setAttribute('aria-label', 'Slot ' + (i + 1) + ', ' + letter + ', ' + state);
+    });
+    const group = openers[opener.value][tiles.join('')];
+    const result = document.getElementById('opening-result');
+    if (!group) {
+      result.textContent = 'No original answers match this feedback.';
+      return;
+    }
+    const noun = group.answers === 1 ? 'original answer fits' : 'original answers fit';
+    const headline = element('strong', integer(group.answers) + ' ' + noun + '. ');
+    const repeatText = group.repeated === 1 ? ' has' : ' have';
+    result.replaceChildren(headline, integer(group.repeated) + ' of ' + integer(group.answers) +
+      ' (' + show(pct(group.repeated, group.answers)) + ')' + repeatText + ' a repeated letter.');
+  }
+  opener.addEventListener('change', renderOpening);
+  renderOpening();
 </script>
 </body>
 </html>
