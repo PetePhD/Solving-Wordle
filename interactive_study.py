@@ -12,8 +12,8 @@ import mistune
 from study_figures import FIGURES
 from wordle_analysis import PARTS
 
-SITE = "https://petephd.github.io/Wordle-Patterns/"
-REPO = "https://github.com/PetePhD/Wordle-Patterns"
+SITE = "https://petephd.github.io/Solving-Wordle/"
+REPO = "https://github.com/PetePhD/Solving-Wordle"
 NAMES = {
     "letter-frequency": "Letter frequency", "vowel-counts": "Vowel counts",
     "position-leaders": "Leading letters by position", "letter-positions": "Positions of each letter",

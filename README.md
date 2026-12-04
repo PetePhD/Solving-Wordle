@@ -1,10 +1,10 @@
-# Wordle Patterns
+# Solving Wordle
 
 **An interactive data study by Peter Nooteboom, PhD** · December 2026
 
-Which patterns in the original Wordle answer list still show up in the daily puzzle? When I first analyzed Wordle in 2022, you could cross a word off after it appeared. Then the very first answer came back. I compared the **2,315 original words** with **1,994 published puzzles** to see where letters land, which ones repeat, and what a first guess can tell you.
+What should you guess when you have five squares and six chances? This study starts with the patterns in past answers, then tests how much a first guess can narrow the field. When I first analyzed Wordle in 2022, you could cross a word off after it appeared. Then the very first answer came back. I compared the **2,315 original words** with **1,994 published puzzles** to see where letters land, which ones repeat, and what a first guess can tell you.
 
-[Read the interactive study](https://petephd.github.io/Wordle-Patterns/study/) · [Explore the letters](https://petephd.github.io/Wordle-Patterns/?period=all) · [Try a first guess](https://petephd.github.io/Wordle-Patterns/?opener=ROATE&pattern=00000#opening) · [Read the notebook](Wordle_Solution_Analysis.ipynb)
+[Read the interactive study](https://petephd.github.io/Solving-Wordle/study/) · [Explore the letters](https://petephd.github.io/Solving-Wordle/?period=all) · [Try a first guess](https://petephd.github.io/Solving-Wordle/?opener=ROATE&pattern=00000#opening) · [Read the notebook](Wordle_Solution_Analysis.ipynb)
 
 ![The original Wordle Analysis cover, spelled out in green, gray and gold tiles.](figures/2022/cover.png)
 
@@ -44,7 +44,7 @@ The eight charts open on all published puzzle days. In the interactive study, ch
 
 E, A and R occupy the top three places in both samples. That gives a reason to try them early. Choosing the word that tells you the most also depends on how those letters divide the possible answers, which we can test in the [opening experiment below](#would-i-still-open-with-roate).
 
-[![Letter frequencies across the daily puzzles. E, A and R lead, with 1,080, 850 and 766 occurrences.](figures/letter-frequency.png)<br>Compare letter frequencies by sample](https://petephd.github.io/Wordle-Patterns/study/#letter-frequency)
+[![Letter frequencies across the daily puzzles. E, A and R lead, with 1,080, 850 and 766 occurrences.](figures/letter-frequency.png)<br>Compare letter frequencies by sample](https://petephd.github.io/Solving-Wordle/study/#letter-frequency)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -59,7 +59,7 @@ With A, E, I, O and U counted at every position, **two vowels** was the most com
 
 Y is an interesting wrinkle. In 2022 I classified Y by its role in each word and counted **1,519** two-vowel words. The archived chart preserves that result. The original word-by-word judgments are unavailable, so the new gold bars count every written Y. Under that convention **1,516** original words and **1,291** published puzzles have exactly two vowels.
 
-[![Blue and gold horizontal bars compare vowel counts with and without Y. Two vowels occur on 1,159 puzzle days with A, E, I, O and U, rising to 1,291 when every Y counts.](figures/vowel-counts.png)<br>Explore the vowel counts by sample](https://petephd.github.io/Wordle-Patterns/study/#vowel-counts)
+[![Blue and gold horizontal bars compare vowel counts with and without Y. Two vowels occur on 1,159 puzzle days with A, E, I, O and U, rising to 1,291 when every Y counts.](figures/vowel-counts.png)<br>Explore the vowel counts by sample](https://petephd.github.io/Solving-Wordle/study/#vowel-counts)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -74,7 +74,7 @@ Y is an interesting wrinkle. In 2022 I classified Y by its role in each word and
 
 Read each panel as a separate question about one square. The blue bars show how strongly vowels cluster in the middle. Gold marks Y, which appears among the five leaders only in the last square.
 
-[![The five leading letters in each slot of the daily archive. S, O, A, E and E lead the respective positions.](figures/position-leaders.png)<br>Compare the leaders in each position by sample](https://petephd.github.io/Wordle-Patterns/study/#position-leaders)
+[![The five leading letters in each slot of the daily archive. S, O, A, E and E lead the respective positions.](figures/position-leaders.png)<br>Compare the leaders in each position by sample](https://petephd.github.io/Solving-Wordle/study/#position-leaders)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -89,9 +89,9 @@ Across the archive, **14.3% of answers ended in Y**. Start from the Y’s themse
 
 Now suppose your guess has a single Y, in the second square, and it turns yellow. Set the other four tiles aside. **315** historical boards contain Y and have a different letter in the second square. **285 of them (90.5%)** end in Y. That’s a good place to try it if your other clues allow it.
 
-Find a letter along the left edge of either panel and follow its row across the five squares. Larger squares mean more occurrences in that position. In the explorer, switch between the two denominators to see the difference for yourself. [Explore Y across the five positions](https://petephd.github.io/Wordle-Patterns/?period=all&letter=Y&measure=occurrences#positions-title)
+Find a letter along the left edge of either panel and follow its row across the five squares. Larger squares mean more occurrences in that position. In the explorer, switch between the two denominators to see the difference for yourself. [Explore Y across the five positions](https://petephd.github.io/Solving-Wordle/?period=all&letter=Y&measure=occurrences#positions-title)
 
-[![Two columns of letter strips show five positions each. Larger blue squares mark the fifth slot for Y and the first slot for Q.](figures/letter-positions.png)<br>Explore where each letter lands by sample](https://petephd.github.io/Wordle-Patterns/study/#letter-positions)
+[![Two columns of letter strips show five positions each. Larger blue squares mark the fifth slot for Y and the first slot for Q.](figures/letter-positions.png)<br>Explore where each letter lands by sample](https://petephd.github.io/Solving-Wordle/study/#letter-positions)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -104,7 +104,7 @@ Find a letter along the left edge of either panel and follow its row across the 
 
 E leads again. It contributed **177 extra copies** across the original list and **143** across the daily archive. O came second in each. L was the most frequently repeated consonant in both. Each copy after the first counts here, so TEPEE contributes two extra E’s.
 
-[![Extra copies of each letter in the daily archive. E contributes 143 repeats, O contributes 69 and L contributes 63.](figures/repeated-letters.png)<br>Compare the repeated letters by sample](https://petephd.github.io/Wordle-Patterns/study/#repeated-letters)
+[![Extra copies of each letter in the daily archive. E contributes 143 repeats, O contributes 69 and L contributes 63.](figures/repeated-letters.png)<br>Compare the repeated letters by sample](https://petephd.github.io/Solving-Wordle/study/#repeated-letters)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -117,7 +117,7 @@ E leads again. It contributed **177 extra copies** across the original list and 
 
 Before you guess, **749 of 2,315 original words (32.4%)** contain at least one repeated letter. The other **1,566 (67.6%)** use five different letters. Repeats showed up on **620 of 1,994 published boards (31.1%)**. A word with three E’s contributes just one board to this count.
 
-[![Horizontal bars show 1,374 published puzzles with five distinct letters, 577 with four and 43 with three.](figures/unique-letters.png)<br>Explore the distinct-letter counts by sample](https://petephd.github.io/Wordle-Patterns/study/#unique-letters)
+[![Horizontal bars show 1,374 published puzzles with five distinct letters, 577 with four and 43 with three.](figures/unique-letters.png)<br>Explore the distinct-letter counts by sample](https://petephd.github.io/Solving-Wordle/study/#unique-letters)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -133,7 +133,7 @@ Before you guess, **749 of 2,315 original words (32.4%)** contain at least one r
 
 **More common.** Cross out every original word containing R, O, A, T or E. That leaves **195 candidates**, and **90 of them (46.2%)** repeat a letter. Nearly half the surviving words have a repeat, up from roughly one in three before the guess. A row without a single yellow or green tile still changed what you should consider next.
 
-Change one tile and see how many words survive. [Try another feedback pattern](https://petephd.github.io/Wordle-Patterns/?opener=ROATE&pattern=00000#opening)
+Change one tile and see how many words survive. [Try another feedback pattern](https://petephd.github.io/Solving-Wordle/?opener=ROATE&pattern=00000#opening)
 
 </details>
 
@@ -141,9 +141,9 @@ Change one tile and see how many words survive. [Try another feedback pattern](h
 
 All **28** published puzzles containing Q also contained U. Reverse the question and just **28 of 389** puzzles containing U also had Q (**7.2%**). The original list showed the same asymmetry. All 29 Q words had U, while only 29 of 457 U words had Q.
 
-In the figure, start with the letter you already know **across the top**, then read down to a possible partner. Each word counts once per pair, even if a letter repeats. On the diagonal, the square shows how often a word containing that letter also has a second copy. Q is rare enough that a perfect record here rests on a small sample. [Explore the partners of Q](https://petephd.github.io/Wordle-Patterns/?period=all&letter=Q#pairs-title)
+In the figure, start with the letter you already know **across the top**, then read down to a possible partner. Each word counts once per pair, even if a letter repeats. On the diagonal, the square shows how often a word containing that letter also has a second copy. Q is rare enough that a perfect record here rests on a small sample. [Explore the partners of Q](https://petephd.github.io/Solving-Wordle/?period=all&letter=Q#pairs-title)
 
-[![Square matrix of letter pairs. The large blue square at column Q and row U means all 28 Q puzzles also contained U. Reversing the letters gives a much smaller square.](figures/related-letters.png)<br>Inspect the letter pairs by sample](https://petephd.github.io/Wordle-Patterns/study/#related-letters)
+[![Square matrix of letter pairs. The large blue square at column Q and row U means all 28 Q puzzles also contained U. Reversing the letters gives a much smaller square.](figures/related-letters.png)<br>Inspect the letter pairs by sample](https://petephd.github.io/Solving-Wordle/study/#related-letters)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -158,7 +158,7 @@ A word like PLANT can name an object or describe an action. The original annotat
 
 The labels also tell us where the comparison stops. The original vocabulary supplies noun and verb labels for **1,909** of the 1,994 published puzzles. Among those labeled days, **75.5%** could be nouns and **48.3%** could be verbs. The 85 days outside the old list have no original annotations. Their parts of speech are still open for study.
 
-[![Horizontal bars show 1,441 published puzzles tagged as nouns, 922 as verbs, 497 as adjectives and 94 as adverbs. Categories overlap.](figures/parts-of-speech.png)<br>Compare the parts of speech by sample](https://petephd.github.io/Wordle-Patterns/study/#parts-of-speech)
+[![Horizontal bars show 1,441 published puzzles tagged as nouns, 922 as verbs, 497 as adjectives and 94 as adverbs. Categories overlap.](figures/parts-of-speech.png)<br>Compare the parts of speech by sample](https://petephd.github.io/Solving-Wordle/study/#parts-of-speech)
 
 <details>
 <summary>Compare with the original 2022 figure</summary>
@@ -179,7 +179,7 @@ The original study suggested ROATE from its letter frequencies. To test that ide
 | RAISE | 61.0 | 168 |
 <!-- openers:end -->
 
-Swapping the first two letters in ROATE leaves about **3.5 more candidates** on average. RAISE comes within one candidate of ROATE on average, has a smaller worst case and is itself an original answer. I’d pick **RAISE** if I cared about avoiding a difficult second turn. The experiment measures the first turn only and counts the answer itself in every group. [Try the guesses and compare their feedback](https://petephd.github.io/Wordle-Patterns/?opener=RAISE&pattern=00000#opening)
+Swapping the first two letters in ROATE leaves about **3.5 more candidates** on average. RAISE comes within one candidate of ROATE on average, has a smaller worst case and is itself an original answer. I’d pick **RAISE** if I cared about avoiding a difficult second turn. The experiment measures the first turn only and counts the answer itself in every group. [Try the guesses and compare their feedback](https://petephd.github.io/Solving-Wordle/?opener=RAISE&pattern=00000#opening)
 
 ## Data and methods
 
