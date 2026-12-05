@@ -263,3 +263,23 @@ FIGURES = {
     "repeated-letters": repeated_letters, "unique-letters": unique_letters,
     "related-letters": related_letters, "parts-of-speech": parts_of_speech,
 }
+
+
+def strategy_outcomes(policies, sample):
+    """Compare solve turns on a common percentage scale and label the raw answer counts."""
+    size = sum(policies["optimal"]["turns"])
+    fig = sheet("How many turns does each strategy need?",
+                f"{sample} ({size:,} distinct answers). Every answer has equal weight.",
+                "A game ends on the turn the correct word is entered. Both strategies use normal-mode feedback.")
+    ax = fig.add_axes((.065, .13, .92, .76))
+    x = np.arange(1, 7)
+    for key, shift, color, label in (("optimal", -.19, VOWEL, "Minimax strategy"),
+                                     ("fixed", .19, CONSONANT, "Fixed opening")):
+        counts = policies[key]["turns"]
+        bars = ax.bar(x + shift, np.array(counts) * 100 / size, width=.36, color=color, label=label)
+        ax.bar_label(bars, labels=[f"{n:,}" if n else "" for n in counts], padding=4, fontsize=12)
+    ax.set(xlabel="Turn on which the answer was entered", ylabel="Percentage of answers",
+           xticks=x, ylim=(0, max(max(p["turns"]) for p in policies.values()) * 100 / size + 7))
+    ax.legend(loc="upper left", fontsize=12)
+    frame(ax, "y")
+    return fig

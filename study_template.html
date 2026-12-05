@@ -3,23 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Which patterns in the original Wordle answer list still show up in daily puzzles? Explore letter positions, repeated letters, and opening guesses in eight interactive charts and a first-guess experiment.">
-  <title>Solving Wordle · An interactive data study</title>
+  <meta name="description" content="Explore eight charts from the 2022 word list and the daily archive. Play a minimax strategy and test the proof that normal-mode Wordle needs five guesses.">
+  <title>Wordle Solved · Exploring Wordle and building an optimal solver</title>
   <link rel="stylesheet" href="article.css">
   <script src="article.js" defer></script>
+  <script src="solver.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#article">Skip to the study</a>
   <header class="masthead">
-    <a class="mast-title" href="#article">Solving Wordle</a>
-    <nav aria-label="Project links"><a href="../index.html">Letter explorer</a><a href="https://github.com/PetePhD/Solving-Wordle">GitHub</a></nav>
+    <a class="mast-title" href="#article">Wordle Solved</a>
+    <nav aria-label="Project links"><a href="../explorer/index.html">Letter explorer</a><a href="https://github.com/PetePhD/Wordle-Solved">GitHub</a></nav>
   </header>
   <main id="article">
     <p class="sr-only" id="chart-help">Tab to a chart value and use the arrow keys to explore. Home and End move to the first and last values. Escape dismisses the count.</p>
-    <noscript><p>The figures below show all published puzzles. Enable JavaScript to switch samples and inspect counts.</p></noscript>
+    <noscript><p>The figures below show all published puzzles. Enable JavaScript to switch samples and use the solver.</p></noscript>
     <article>__ARTICLE__</article>
   </main>
   <div id="chart-tooltip" hidden aria-hidden="true"><strong></strong><span class="count"></span><span class="context"></span></div>
   <script type="application/json" id="chart-data">__CHART_DATA__</script>
+  <script type="application/json" id="solver-data">__SOLVER_DATA__</script>
 </body>
 </html>

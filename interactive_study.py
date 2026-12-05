@@ -12,8 +12,8 @@ import mistune
 from study_figures import FIGURES
 from wordle_analysis import FIXED_OPENING, PARTS, feedback
 
-SITE = "https://petephd.github.io/Solving-Wordle/"
-REPO = "https://github.com/PetePhD/Solving-Wordle"
+SITE = "https://petephd.github.io/Wordle-Solved/"
+REPO = "https://github.com/PetePhD/Wordle-Solved"
 NAMES = {
     "letter-frequency": "Letter frequency", "vowel-counts": "Vowel counts",
     "position-leaders": "Leading letters by position", "letter-positions": "Positions of each letter",
@@ -116,6 +116,7 @@ def chart_html(name, alt, options):
 <div class="chart-controls controls">
   <label for="sample-{name}">Chart sample</label>
   <select id="sample-{name}">{options}</select>
+  <a class="archive-link" href="archive/{name}.png">2022 figure</a>
   <button type="button" class="enlarge" aria-pressed="false" aria-controls="plot-{name}">Enlarge chart</button>
 </div>
 <div class="viewport" id="plot-{name}"><div class="plot">
@@ -134,8 +135,8 @@ class ArticleRenderer(mistune.HTMLRenderer):
     def image(self, text, url, title=None):
         if url.startswith("figures/2022/"):
             url = "archive/" + Path(url).name
-        elif url == "figures/answer-history.png":
-            url = "answer-history.png"
+        elif url in ("figures/answer-history.png", "figures/strategy-outcomes.png"):
+            url = Path(url).name
         else:
             raise ValueError(f"Unknown study image {url}. Check its interactive link.")
         eager = "eager" if url.endswith("cover.png") else "lazy"
@@ -143,11 +144,14 @@ class ArticleRenderer(mistune.HTMLRenderer):
 
     def link(self, text, url, title=None):
         if url == SITE + "study/":
-            text, url = "Go to the first chart", "#letter-frequency"
-        elif url.startswith(SITE):
-            path = url.removeprefix(SITE)
-            url = "../" + path if path and path[0] not in "?#" else "../index.html" + path
-        elif url.startswith(("Data/", "Wordle_Solution_Analysis.ipynb")):
+            return '<a href="#decision-tree">Try the solver</a>'
+        if url.startswith(SITE + "study/#"):
+            url = "#" + url.split("#", 1)[1]
+        elif url.startswith(SITE + "explorer/"):
+            url = "../explorer/index.html" + url.removeprefix(SITE + "explorer/")
+        elif url.startswith("docs/study/strategies/"):
+            url = url.removeprefix("docs/study/")
+        elif url.startswith(("Data/", "solver/", "Wordle_Solution_Analysis.ipynb")):
             url = REPO + "/blob/main/" + url
         elif url == "figures/2022":
             url = REPO + "/tree/main/" + url
@@ -180,14 +184,15 @@ def endgame_html(answers):
             f'possible row to its answer?</p>{"".join(branches)}</section>')
 
 
-def build_article(root, study, example):
+def build_article(root, study, example, solver):
     directory = root / "docs" / "study"
     data = render_charts(root, directory, study)
     archive = directory / "archive"
     archive.mkdir(exist_ok=True)
     for name in ("cover", *FIGURES):
         copyfile(root / "figures" / "2022" / f"{name}.png", archive / f"{name}.png")
-    copyfile(root / "figures" / "answer-history.png", directory / "answer-history.png")
+    for asset in ("answer-history.png", "strategy-outcomes.png", "strategy-outcomes-original.png"):
+        copyfile(root / "figures" / asset, directory / asset)
 
     markdown = (root / "README.md").read_text(encoding="utf-8")
     options = sample_options(study)
@@ -197,10 +202,19 @@ def build_article(root, study, example):
     renderer = mistune.create_markdown(renderer=ArticleRenderer(escape=False), plugins=["table"])
     template = (root / "study_template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":"), sort_keys=True).replace("<", r"\u003c")
-    demo_link = f'<a href="../study/#turn-five">Try all four fifth guesses</a>'
+    demo_link = '<a href="#turn-five">Try all four fifth guesses</a>'
     article = renderer(markdown)
     if demo_link not in article:
         raise ValueError("The README needs a link to the turn-five example.")
     article = article.replace(demo_link + "</p>", "</p>" + endgame_html(example))
-    html = template.replace("__ARTICLE__", article).replace("__CHART_DATA__", payload)
+    widgets = (root / "solver" / "widgets.html").read_text(encoding="utf-8")
+    for name, widget in re.findall(r"<!-- widget:(\w+) -->\s*(.*?)\s*<!-- /widget -->", widgets, re.S):
+        marker = f"<!-- solver:{name} -->"
+        if article.count(marker) != 1:
+            raise ValueError(f"Article needs exactly one {name} widget.")
+        article = article.replace(marker, widget)
+    article = re.sub(r'<p><a href="#(?:decision-tree|four-turn-challenge|solver-results)">.*?</a></p>\n',
+                     "", article)
+    solver_json = json.dumps(solver, separators=(",", ":")).replace("<", r"\u003c")
+    html = template.replace("__ARTICLE__", article).replace("__CHART_DATA__", payload).replace("__SOLVER_DATA__", solver_json)
     (directory / "index.html").write_text(html, encoding="utf-8")

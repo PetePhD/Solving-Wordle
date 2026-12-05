@@ -255,6 +255,14 @@
   window.addEventListener("popstate", () => setSample(fromUrl()));
   setSample(fromUrl());
   document.documentElement.classList.add("interactive");
-  const target = document.getElementById(location.hash.slice(1));
-  if (target?.matches(".chart")) target.scrollIntoView({block: "start"});
+  function revealChart() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target?.matches(".chart")) return;
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent.matches("details")) parent.open = true;
+    }
+    target.scrollIntoView({block: "start"});
+  }
+  window.addEventListener("hashchange", revealChart);
+  revealChart();
 })();

@@ -4,6 +4,7 @@ Pass --channel chrome to use an existing Chrome installation.
 """
 
 import argparse
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -34,6 +35,30 @@ def check(channel):
         expect(tooltip.locator("strong")).to_have_text("U alongside R")
         page.keyboard.press("Escape")
         expect(tooltip).to_be_hidden()
+        # Follow a board from the exploration into the optimal policy.
+        page.locator("#tree-pool").select_option("original")
+        page.locator("#apply-feedback").click()
+        expect(page.locator("#turn-title")).to_have_text("Turn 2 · Play SLIMY")
+        expect(page.locator("#turn-bounds")).to_contain_text("195 answers")
+        page.locator("#undo-turn").click()
+        for _ in range(5):
+            page.locator("#hardest-reply").click()
+        expect(page.locator("#turn-title")).to_contain_text("solved on turn 5")
+
+        # The distribution bars replay the same games they count.
+        page.locator("#benchmark-pool").select_option("expanded")
+        page.get_by_role("button", name=re.compile(r"^Fixed opening · Turn 6")).click()
+        expect(page.locator("#tree-strategy")).to_have_value("fixed")
+        expect(page.locator("#turn-title")).to_contain_text("solved on turn 6")
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.locator("#proof-first").fill("CRANE")
+        page.locator("#proof-second").fill("STINT")
+        page.locator("#proof-third").fill("FUZZY")
+        page.locator("#proof-form button").click()
+        expect(page.locator("#proof-result .history-row")).to_have_count(3)
+        expect(page.locator("#proof-result strong")).to_contain_text(" or ")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()
 
 

@@ -1,0 +1,75 @@
+<!-- widget:tree -->
+<section class="instrument tree-lab" id="decision-tree" aria-labelledby="tree-heading">
+  <header class="lab-head">
+    <h3 id="tree-heading">Follow the decision tree</h3>
+    <p>Enter the colors from a board, or let the hardest reply play against you.</p>
+  </header>
+  <div class="lab-settings">
+    <label>Answer pool <select id="tree-pool"><option value="expanded">Expanded list · 2,400</option><option value="original">2022 list · 2,315</option></select></label>
+    <label>Strategy <select id="tree-strategy"><option value="optimal">Minimax</option><option value="fixed">Fixed opening</option></select></label>
+  </div>
+  <div class="tree-body">
+    <div class="turn-panel">
+      <h4 id="turn-title" aria-live="polite"></h4>
+      <p class="measure" id="turn-bounds"></p>
+      <div id="turn-entry">
+        <div id="entry-tiles" class="entry-tiles" role="group" aria-label="Set feedback for this guess"></div>
+        <p class="minor">Select a tile to cycle through gray (−), yellow (↔) and green (✓).</p>
+        <p id="draft-count" aria-live="polite"></p>
+        <div class="lab-actions">
+          <button type="button" class="primary" id="apply-feedback">Apply feedback</button>
+          <button type="button" id="hardest-reply">Play a hardest reply</button>
+        </div>
+      </div>
+      <div id="tree-history"></div>
+      <div class="lab-actions history-actions">
+        <button type="button" id="undo-turn">Undo turn</button>
+        <button type="button" id="reset-tree">Start over</button>
+      </div>
+    </div>
+    <div class="branch-panel">
+      <h4>Where can this guess lead?</h4>
+      <p class="minor" id="branch-summary"></p>
+      <div id="branch-bars"></div>
+      <details><summary id="candidate-summary">Surviving answers</summary><p class="word-list" id="candidate-list" tabindex="0" aria-label="Surviving words"></p></details>
+    </div>
+  </div>
+  <form id="replay-form" class="lab-form">
+    <label for="replay-answer">Replay a particular answer</label>
+    <div class="lab-actions"><input id="replay-answer" list="replay-choices" placeholder="e.g. FLUFF" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="5"><datalist id="replay-choices"></datalist>
+      <button type="submit">Replay game</button></div>
+    <p class="form-message" id="replay-message" role="status"></p>
+  </form>
+</section>
+<!-- /widget -->
+
+<!-- widget:results -->
+<section class="benchmark" id="solver-results" aria-label="Guess distribution by strategy">
+  <div class="lab-settings"><label>Chart sample <select id="benchmark-pool"><option value="expanded">Expanded list · 2,400</option><option value="original">2022 list · 2,315</option></select></label></div>
+  <div class="bench-plot">
+    <img src="strategy-outcomes.png" id="benchmark-image" width="1600" height="900" loading="lazy" alt="Distribution of turns for both strategies on the expanded list.">
+    <div id="benchmark-marks" role="group" aria-label="Choose a bar to replay a game"></div>
+  </div>
+  <details class="bench-table"><summary>Counts by turn</summary><table>
+    <thead><tr><th scope="col">Turn</th><th scope="col">Minimax</th><th scope="col">Fixed opening</th></tr></thead>
+    <tbody id="benchmark-counts"></tbody>
+  </table></details>
+  <p class="bench-caption" id="benchmark-readout" aria-live="polite">Choose a bar to replay a game that finished on that turn.</p>
+</section>
+<!-- /widget -->
+
+<!-- widget:proof -->
+<section class="instrument proof-lab" id="four-turn-challenge" aria-labelledby="proof-heading">
+  <header class="lab-head">
+    <h3 id="proof-heading">Can you force a win in four?</h3>
+    <p>Choose three legal guesses. The proof plays the opponent, keeping at least two original answers alive for your last turn.</p>
+  </header>
+  <form id="proof-form" class="lab-settings">
+    <label>First guess <input id="proof-first" value="ROATE" maxlength="5" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label>Second guess <input id="proof-second" value="SLIMY" maxlength="5" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label>Third guess <input id="proof-third" value="BUNCH" maxlength="5" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button type="submit" class="primary">Test guesses</button>
+  </form>
+  <div id="proof-result" class="proof-result" aria-live="polite"></div>
+</section>
+<!-- /widget -->
